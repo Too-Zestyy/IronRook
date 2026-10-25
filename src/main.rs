@@ -11,7 +11,7 @@ async fn main() {
     let app = Router::new().route("/", get(|| async { "Hello, World!" }));
 
 
-    let b = chess::board::ChessBoard {pieces: 3};
+    let b = chess::board::ClassicChessBoard {pieces: 3};
 
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
