@@ -6,7 +6,11 @@ pub struct Pawn {
 }
 
 impl ChessPieceActions for Pawn {
-    fn move_options(&self, cur_x: BoardCoordinate, cur_y: BoardCoordinate, board: &crate::chess::board::ClassicChessBoard) -> Vec<super::abstract_piece::MoveOption> {
+    fn move_options(
+        &self, 
+        cur_x: BoardCoordinate, cur_y: BoardCoordinate, 
+        board: &crate::chess::board::ClassicChessBoard) 
+        -> Vec<super::abstract_piece::MoveOption> {
         todo!()
     }
 
