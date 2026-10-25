@@ -1,8 +1,8 @@
-use crate::chess::{board::BoardCoordinate, pieces::abstract_piece::ChessPieceActions};
+use crate::chess::{board::BoardCoordinate, pieces::abstract_piece::ChessPieceActions, player::Player};
 
 pub struct Pawn {
     made_initial_move: bool, // Used to verify whether the pawn can move 2 spaces forward
-    owner: u8
+    owner: Player
 }
 
 impl ChessPieceActions for Pawn {
@@ -10,7 +10,7 @@ impl ChessPieceActions for Pawn {
         todo!()
     }
 
-    fn owner(&self) -> u8 {
-        self.owner
+    fn owner(&self) -> &Player {
+        &self.owner
     }
 }
