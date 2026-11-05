@@ -1,3 +1,5 @@
+use std::cmp::max;
+
 use crate::chess::{
     pieces::{
         King, Knight, Pawn,
@@ -23,9 +25,9 @@ pub type BoardCoordinate = usize;
 
 impl std::fmt::Display for ClassicChessBoard {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        for x in 0..self.spaces.len() {
+        for y in 0..self.spaces.len() {
             f.write_str("\n");
-            for y in 0..self.spaces[x].len() {
+            for x in 0..self.spaces[y].len() {
                 match &self.spaces[x][y] {
                     Some(piece) => f.write_fmt(format_args!("{}", piece))?,
                     None => f.write_str(" N ")?,
@@ -43,6 +45,7 @@ pub trait ChessBoardPieceScan {
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
         direction: CompassDirection,
+        range: Option<BoardCoordinate>,
     ) -> Option<&Box<dyn ChessPieceActions>>;
 }
 
@@ -52,11 +55,17 @@ impl ChessBoardPieceScan for ClassicChessBoard {
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
         direction: CompassDirection,
+        range: Option<BoardCoordinate>,
     ) -> Option<&Box<dyn ChessPieceActions>> {
         match direction {
             CompassDirection::North => {
-                for i in (0..from_y).rev() {
-                    match &self.spaces[from_x][i] {
+                let limit: BoardCoordinate = match range {
+                    Some(range) => max(from_y - range, 0),
+                    None => 0,
+                };
+
+                for y in (limit..from_y).rev() {
+                    match &self.spaces[from_x][y] {
                         Some(piece) => return Some(piece),
                         None => continue,
                     }

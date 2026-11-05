@@ -1,16 +1,29 @@
 #![forbid(unsafe_code)]
 
+use crate::chess::{board::ChessBoardPieceScan, player::CompassDirection};
+
 mod chess;
 
 fn main() {
     let mut board = chess::board::ClassicChessBoard::default();
 
-    board.spaces[0][0] = Some(Box::new(chess::pieces::Pawn {
+    board.spaces[0][7] = Some(Box::new(chess::pieces::Pawn {
         made_initial_move: false,
         owner: chess::player::Player::One,
     }));
 
-    println!("{}", board)
+    board.spaces[0][5] = Some(Box::new(chess::pieces::Pawn {
+        made_initial_move: false,
+        owner: chess::player::Player::One,
+    }));
+
+    println!("{}", board);
+    println!(
+        "{:?}",
+        board
+            .scan_direction(0, 7, CompassDirection::North, Some(2))
+            .is_some()
+    );
 }
 
 // use axum::{Router, routing::get};
