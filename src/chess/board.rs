@@ -1,7 +1,15 @@
-use crate::chess::pieces::{
-    King, Knight, Pawn,
-    abstract_piece::{ChessPieceActions, MoveOption},
+use crate::chess::{
+    pieces::{
+        King, Knight, Pawn,
+        abstract_piece::{ChessPieceActions, MoveOption},
+    },
+    player::CompassDirection,
 };
+
+#[derive(Default)]
+pub struct ClassicChessBoard {
+    pub spaces: [[Option<Box<dyn ChessPieceActions>>; 8]; 8],
+}
 
 pub struct PlayerPieces {
     pub pawns: Vec<Pawn>,
@@ -11,8 +19,60 @@ pub struct PlayerPieces {
 
 pub type BoardCoordinate = usize;
 
-pub struct ClassicChessBoard {
-    pub spaces: [[Option<Box<dyn ChessPieceActions>>; 8]; 8],
+// #[derive(Default)]
+
+impl std::fmt::Display for ClassicChessBoard {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for x in 0..self.spaces.len() {
+            f.write_str("\n");
+            for y in 0..self.spaces[x].len() {
+                match &self.spaces[x][y] {
+                    Some(piece) => f.write_fmt(format_args!("{}", piece))?,
+                    None => f.write_str(" N ")?,
+                }
+                // f.write_fmt(format_args!("Space {} {}", x, y));
+            }
+        }
+
+        f.write_str("\n\x1fThis is the print for a classic chess board!")
+    }
+}
+pub trait ChessBoardPieceScan {
+    fn scan_direction(
+        &self,
+        from_x: BoardCoordinate,
+        from_y: BoardCoordinate,
+        direction: CompassDirection,
+    ) -> Option<&Box<dyn ChessPieceActions>>;
+}
+
+impl ChessBoardPieceScan for ClassicChessBoard {
+    fn scan_direction(
+        &self,
+        from_x: BoardCoordinate,
+        from_y: BoardCoordinate,
+        direction: CompassDirection,
+    ) -> Option<&Box<dyn ChessPieceActions>> {
+        match direction {
+            CompassDirection::North => {
+                for i in (0..from_y).rev() {
+                    match &self.spaces[from_x][i] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
+            CompassDirection::NorthEast => todo!(),
+            CompassDirection::East => todo!(),
+            CompassDirection::SouthEast => todo!(),
+            CompassDirection::South => todo!(),
+            CompassDirection::SouthWest => todo!(),
+            CompassDirection::West => todo!(),
+            CompassDirection::NorthWest => todo!(),
+        }
+    }
 }
 
 pub trait ChessBoardActions {

@@ -1,3 +1,5 @@
+use std::fmt::Display;
+
 use crate::chess::{
     board::{BoardCoordinate, ClassicChessBoard},
     player::Player,
@@ -18,4 +20,15 @@ pub trait ChessPieceActions {
         board: &ClassicChessBoard,
     ) -> Vec<MoveOption>;
     fn owner(&self) -> &Player;
+    fn string_piece_type(&self) -> &'static str;
+}
+
+impl Display for dyn ChessPieceActions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_fmt(format_args!(
+            "{:?}-{}",
+            self.owner(),
+            self.string_piece_type()
+        ))
+    }
 }

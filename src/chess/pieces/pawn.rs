@@ -3,8 +3,8 @@ use crate::chess::{
 };
 
 pub struct Pawn {
-    made_initial_move: bool, // Used to verify whether the pawn can move 2 spaces forward
-    owner: Player,
+    pub made_initial_move: bool, // Used to verify whether the pawn can move 2 spaces forward
+    pub owner: Player,
 }
 
 impl ChessPieceActions for Pawn {
@@ -19,5 +19,9 @@ impl ChessPieceActions for Pawn {
 
     fn owner(&self) -> &Player {
         &self.owner
+    }
+
+    fn string_piece_type(&self) -> &'static str {
+        "p"
     }
 }

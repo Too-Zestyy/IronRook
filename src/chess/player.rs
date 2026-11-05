@@ -1,3 +1,4 @@
+#[derive(Debug)]
 pub enum Player {
     One,
     Two,
@@ -5,31 +6,39 @@ pub enum Player {
     Four,
 }
 
-pub enum PlayerDirection {
+pub enum CompassDirection {
     North,
-    South,
+    NorthEast,
     East,
+    SouthEast,
+    South,
+    SouthWest,
     West,
+    NorthWest,
 }
 
-impl From<Player> for PlayerDirection {
+impl From<Player> for CompassDirection {
     fn from(value: Player) -> Self {
         match value {
-            Player::One => PlayerDirection::North,
-            Player::Two => PlayerDirection::South,
-            Player::Three => PlayerDirection::East,
-            Player::Four => PlayerDirection::West,
+            Player::One => CompassDirection::North,
+            Player::Two => CompassDirection::South,
+            Player::Three => CompassDirection::East,
+            Player::Four => CompassDirection::West,
         }
     }
 }
 
-impl From<PlayerDirection> for Player {
-    fn from(value: PlayerDirection) -> Self {
+impl From<CompassDirection> for Player {
+    fn from(value: CompassDirection) -> Self {
         match value {
-            PlayerDirection::North => Player::One,
-            PlayerDirection::South => Player::Two,
-            PlayerDirection::East => Player::Three,
-            PlayerDirection::West => Player::Four,
+            CompassDirection::North => Player::One,
+            CompassDirection::South => Player::Two,
+            CompassDirection::East => Player::Three,
+            CompassDirection::West => Player::Four,
+            CompassDirection::NorthEast => todo!(),
+            CompassDirection::SouthEast => todo!(),
+            CompassDirection::SouthWest => todo!(),
+            CompassDirection::NorthWest => todo!(),
         }
     }
 }
