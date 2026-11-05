@@ -60,7 +60,11 @@ impl ChessBoardPieceScan for ClassicChessBoard {
         match direction {
             CompassDirection::North => {
                 let limit: BoardCoordinate = match range {
-                    Some(range) => max(from_y - range, 0),
+                    // Clamp limit to 0 if the range passes the edge of the board
+                    Some(range) => match range > from_y {
+                        true => 0,
+                        false => from_y - range,
+                    },
                     None => 0,
                 };
 

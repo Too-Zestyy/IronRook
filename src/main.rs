@@ -21,7 +21,7 @@ fn main() {
     println!(
         "{:?}",
         board
-            .scan_direction(0, 7, CompassDirection::North, Some(2))
+            .scan_direction(0, 7, CompassDirection::North, Some(16))
             .is_some()
     );
 }
