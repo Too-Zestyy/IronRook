@@ -1,5 +1,9 @@
 {
     "editor.rulers": [
-        88
-    ]
+        100
+    ],
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer",
+        "editor.formatOnSave": true
+    }
 }

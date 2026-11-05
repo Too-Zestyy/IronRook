@@ -1,3 +1,3 @@
 pub struct Rook {
-    made_initial_move: bool
+    made_initial_move: bool,
 }

@@ -1,6 +1,5 @@
 pub mod abstract_piece;
 
-
 pub mod pawn;
 pub use pawn::Pawn;
 

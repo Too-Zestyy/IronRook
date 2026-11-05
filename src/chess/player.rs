@@ -2,14 +2,14 @@ pub enum Player {
     One,
     Two,
     Three,
-    Four
+    Four,
 }
 
 pub enum PlayerDirection {
     North,
     South,
     East,
-    West
+    West,
 }
 
 impl From<Player> for PlayerDirection {
