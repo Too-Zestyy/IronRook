@@ -126,6 +126,10 @@ mod tests {
     use super::*;
     use crate::chess;
 
+    fn setup_empty_board() -> ClassicChessBoard {
+        chess::board::ClassicChessBoard::default()
+    }
+
     fn setup_north_scan_board() -> ClassicChessBoard {
         let mut north_scan_board = chess::board::ClassicChessBoard::default();
 
@@ -156,6 +160,19 @@ mod tests {
         }));
 
         north_scan_board
+    }
+
+    #[test]
+    fn test_north_scan_with_empty_board() -> Result<(), String> {
+        let board = setup_empty_board();
+
+        assert!(
+            board
+                .scan_direction(0, 7, CompassDirection::North, None)
+                .is_none(),
+            "North piece scan found a piece when none exist on the board"
+        );
+        Ok(())
     }
 
     #[test]
@@ -193,6 +210,19 @@ mod tests {
                 .scan_direction(0, 7, CompassDirection::North, Some(2))
                 .is_some(),
             "North piece scan could not find a piece that is exactly within the specified range"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_south_scan_with_empty_board() -> Result<(), String> {
+        let board = setup_empty_board();
+
+        assert!(
+            board
+                .scan_direction(0, 0, CompassDirection::South, None)
+                .is_none(),
+            "South piece scan found a piece when none exist on the board"
         );
         Ok(())
     }
