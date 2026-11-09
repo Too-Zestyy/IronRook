@@ -80,7 +80,25 @@ impl ChessBoardPieceScan for ClassicChessBoard {
             CompassDirection::NorthEast => todo!(),
             CompassDirection::East => todo!(),
             CompassDirection::SouthEast => todo!(),
-            CompassDirection::South => todo!(),
+            CompassDirection::South => {
+                let limit: BoardCoordinate = match range {
+                    // Clamp limit to 0 if the range passes the edge of the board
+                    Some(range) => match range > self.spaces[from_x].len() - from_y {
+                        true => self.spaces[from_x].len(),
+                        false => from_y + range,
+                    },
+                    None => self.spaces[from_x].len(),
+                };
+
+                for y in from_y..limit {
+                    match &self.spaces[from_x][y] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
             CompassDirection::SouthWest => todo!(),
             CompassDirection::West => todo!(),
             CompassDirection::NorthWest => todo!(),
