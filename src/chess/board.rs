@@ -162,6 +162,25 @@ mod tests {
                 }
 
                 #[test]
+                fn test_scan_does_not_return_piece_at_scan_source() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, _) = $value;
+                    let mut board = setup_empty_board();
+
+                    board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                        made_initial_move: false,
+                        owner: chess::player::Player::One,
+                    }));
+
+                    assert!(
+                        board
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .is_none(),
+                        "Piece scan found a piece when the only piece on the board is at the scan source coords"
+                    );
+                    Ok(())
+                }
+
+                #[test]
                 fn test_scan_with_empty_board() -> Result<(), String> {
                     let (direction, scanning_piece_coords, _, _, _) = $value;
                     let board = setup_empty_board();
