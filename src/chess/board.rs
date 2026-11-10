@@ -130,343 +130,116 @@ mod tests {
         chess::board::ClassicChessBoard::default()
     }
 
-    fn setup_north_scan_board() -> ClassicChessBoard {
-        let mut north_scan_board = chess::board::ClassicChessBoard::default();
+    // TODO: Use macro to write tests for all directions/piece placements
+    // https://stackoverflow.com/questions/34662713/how-can-i-create-parameterized-tests-in-rust
 
-        north_scan_board.spaces[0][7] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
+    macro_rules! scan_tests {
+        ($($name:ident: $value:expr,)*) => {
+        $(
+            mod $name {
+                use super::*;
 
-        north_scan_board.spaces[0][5] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-        north_scan_board.spaces[0][4] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
+                fn setup_scan_board() -> ClassicChessBoard {
+                    let (_, scanning_piece_coords, closer_piece_coords, farther_piece_coords, _) = $value;
 
-        north_scan_board
+                    let mut scan_board = chess::board::ClassicChessBoard::default();
+
+                    scan_board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                        made_initial_move: false,
+                        owner: chess::player::Player::One,
+                    }));
+
+                    scan_board.spaces[closer_piece_coords.0][closer_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                        made_initial_move: false,
+                        owner: chess::player::Player::One,
+                    }));
+                    scan_board.spaces[farther_piece_coords.0][farther_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                        made_initial_move: false,
+                        owner: chess::player::Player::One,
+                    }));
+
+                    scan_board
+                }
+
+                #[test]
+                fn test_scan_with_empty_board() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, _) = $value;
+                    let board = setup_empty_board();
+
+                    assert!(
+                        board
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .is_none(),
+                        "Piece scan found a piece when none exist on the board"
+                    );
+                    Ok(())
+                }
+
+                #[test]
+                fn test_scan_without_range() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, _) = $value;
+                    let board = setup_scan_board();
+
+                    assert!(
+                        board
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .is_some(),
+                        "Piece scan failed to find a piece without a specified range"
+                    );
+                    Ok(())
+                }
+
+                #[test]
+                fn test_scan_at_exact_range() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, range) = $value;
+                    let board = setup_scan_board();
+
+                    assert!(
+                        board
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(range))
+                            .is_some(),
+                        "Scan could not find a piece that is exactly within the specified range"
+                    );
+                    Ok(())
+                }
+
+                #[test]
+                fn test_scan_out_of_range() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, range) = $value;
+                    let board = setup_scan_board();
+
+                    assert!(
+                        board
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(range - 1))
+                            .is_none(),
+                        "Scan found a piece that is out of the specified range"
+                    );
+                    Ok(())
+                }
+
+                #[test]
+                fn test_scan_gets_closest_piece() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, _) = $value;
+                    let board = setup_scan_board();
+
+                    assert!(
+                        board
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .is_some_and(|piece| matches!(piece.owner(), Player::One)),
+                        "Scan did not get the closest piece in range"
+                    );
+                    Ok(())
+                }
+
+            }
+        )*
+        }
     }
 
-    fn setup_south_scan_board() -> ClassicChessBoard {
-        let mut north_scan_board = chess::board::ClassicChessBoard::default();
-
-        north_scan_board.spaces[0][4] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-
-        north_scan_board.spaces[0][6] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-        north_scan_board.spaces[0][7] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::Two,
-        }));
-
-        north_scan_board
-    }
-
-    fn setup_east_scan_board() -> ClassicChessBoard {
-        let mut eats_scan_board = chess::board::ClassicChessBoard::default();
-
-        eats_scan_board.spaces[4][0] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-
-        eats_scan_board.spaces[6][0] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-        eats_scan_board.spaces[7][0] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-
-        eats_scan_board
-    }
-
-    fn setup_west_scan_board() -> ClassicChessBoard {
-        let mut eats_scan_board = chess::board::ClassicChessBoard::default();
-
-        eats_scan_board.spaces[7][0] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-
-        eats_scan_board.spaces[5][0] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-        eats_scan_board.spaces[4][0] = Some(Box::new(chess::pieces::Pawn {
-            made_initial_move: false,
-            owner: chess::player::Player::One,
-        }));
-
-        eats_scan_board
-    }
-
-    #[test]
-    fn test_north_scan_with_empty_board() -> Result<(), String> {
-        let board = setup_empty_board();
-
-        assert!(
-            board
-                .scan_direction(0, 7, CompassDirection::North, None)
-                .is_none(),
-            "North piece scan found a piece when none exist on the board"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_north_scan_without_range() -> Result<(), String> {
-        let board = setup_north_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 7, CompassDirection::North, None)
-                .is_some(),
-            "North piece scan failed to find a piece without a specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_north_scan_out_of_range() -> Result<(), String> {
-        let board = setup_north_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 7, CompassDirection::North, Some(1))
-                .is_none(),
-            "North piece scan found a piece that is out of the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_north_scan_at_exact_range() -> Result<(), String> {
-        let board = setup_south_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 7, CompassDirection::North, Some(2))
-                .is_some(),
-            "North piece scan could not find a piece that is exactly within the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_north_scan_gets_closest_piece() -> Result<(), String> {
-        let board = setup_south_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 7, CompassDirection::North, None)
-                .is_some_and(|piece| matches!(piece.owner(), Player::One)),
-            "North piece scan did not get the closest piece in range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_south_scan_with_empty_board() -> Result<(), String> {
-        let board = setup_empty_board();
-
-        assert!(
-            board
-                .scan_direction(0, 0, CompassDirection::South, None)
-                .is_none(),
-            "South piece scan found a piece when none exist on the board"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_south_scan_without_range() -> Result<(), String> {
-        let board = setup_south_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 4, CompassDirection::South, None)
-                .is_some(),
-            "South piece scan failed to find a piece without a specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_south_scan_out_of_range() -> Result<(), String> {
-        let board = setup_south_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 4, CompassDirection::South, Some(1))
-                .is_none(),
-            "South piece scan found a piece that is out of the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_south_scan_at_exact_range() -> Result<(), String> {
-        let board = setup_south_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 4, CompassDirection::South, Some(2))
-                .is_some(),
-            "South piece scan could not find a piece that is exactly within the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_south_scan_gets_closest_piece() -> Result<(), String> {
-        let board = setup_south_scan_board();
-
-        assert!(
-            board
-                .scan_direction(0, 4, CompassDirection::South, None)
-                .is_some_and(|piece| matches!(piece.owner(), Player::One)),
-            "South piece scan did not get the closest piece in range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_east_scan_with_empty_board() -> Result<(), String> {
-        let board = setup_empty_board();
-
-        assert!(
-            board
-                .scan_direction(4, 0, CompassDirection::East, None)
-                .is_none(),
-            "East piece scan found a piece when none exist on the board"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_east_scan_without_range() -> Result<(), String> {
-        let board = setup_east_scan_board();
-
-        assert!(
-            board
-                .scan_direction(4, 0, CompassDirection::East, None)
-                .is_some(),
-            "East piece scan failed to find a piece without a specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_east_scan_out_of_range() -> Result<(), String> {
-        let board = setup_east_scan_board();
-
-        assert!(
-            board
-                .scan_direction(4, 0, CompassDirection::East, Some(1))
-                .is_none(),
-            "East piece scan found a piece that is out of the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_east_scan_at_exact_range() -> Result<(), String> {
-        let board = setup_east_scan_board();
-
-        assert!(
-            board
-                .scan_direction(4, 0, CompassDirection::East, Some(2))
-                .is_some(),
-            "East piece scan could not find a piece that is exactly within the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_east_scan_gets_closest_piece() -> Result<(), String> {
-        let board = setup_east_scan_board();
-
-        assert!(
-            board
-                .scan_direction(4, 0, CompassDirection::East, None)
-                .is_some_and(|piece| matches!(piece.owner(), Player::One)),
-            "East piece scan did not get the closest piece in range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_west_scan_with_empty_board() -> Result<(), String> {
-        let board = setup_empty_board();
-
-        assert!(
-            board
-                .scan_direction(7, 0, CompassDirection::West, None)
-                .is_none(),
-            "West piece scan found a piece when none exist on the board"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_west_scan_without_range() -> Result<(), String> {
-        let board = setup_west_scan_board();
-
-        assert!(
-            board
-                .scan_direction(7, 0, CompassDirection::West, None)
-                .is_some(),
-            "West piece scan failed to find a piece without a specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_west_scan_out_of_range() -> Result<(), String> {
-        let board = setup_west_scan_board();
-
-        assert!(
-            board
-                .scan_direction(7, 0, CompassDirection::West, Some(1))
-                .is_none(),
-            "West piece scan found a piece that is out of the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_west_scan_at_exact_range() -> Result<(), String> {
-        let board = setup_west_scan_board();
-
-        assert!(
-            board
-                .scan_direction(7, 0, CompassDirection::West, Some(2))
-                .is_some(),
-            "West piece scan could not find a piece that is exactly within the specified range"
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn test_west_scan_gets_closest_piece() -> Result<(), String> {
-        let board = setup_west_scan_board();
-
-        assert!(
-            board
-                .scan_direction(7, 0, CompassDirection::West, None)
-                .is_some_and(|piece| matches!(piece.owner(), Player::One)),
-            "West piece scan did not get the closest piece in range"
-        );
-        Ok(())
+    scan_tests! {
+        north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
+        south: (CompassDirection::South, (0, 4), (0, 6), (0, 7), 2),
+        east: (CompassDirection::East, (4, 0), (6, 0), (7, 0), 2),
+        west: (CompassDirection::West, (7, 0), (5, 0), (4, 0), 2),
     }
 }
