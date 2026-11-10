@@ -124,7 +124,7 @@ impl ChessBoardActions for ClassicChessBoard {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::chess;
+    use crate::chess::{self, player::Player};
 
     fn setup_empty_board() -> ClassicChessBoard {
         chess::board::ClassicChessBoard::default()
@@ -142,6 +142,10 @@ mod tests {
             made_initial_move: false,
             owner: chess::player::Player::One,
         }));
+        north_scan_board.spaces[0][4] = Some(Box::new(chess::pieces::Pawn {
+            made_initial_move: false,
+            owner: chess::player::Player::One,
+        }));
 
         north_scan_board
     }
@@ -149,17 +153,41 @@ mod tests {
     fn setup_south_scan_board() -> ClassicChessBoard {
         let mut north_scan_board = chess::board::ClassicChessBoard::default();
 
-        north_scan_board.spaces[0][7] = Some(Box::new(chess::pieces::Pawn {
+        north_scan_board.spaces[0][4] = Some(Box::new(chess::pieces::Pawn {
             made_initial_move: false,
             owner: chess::player::Player::One,
         }));
 
-        north_scan_board.spaces[0][5] = Some(Box::new(chess::pieces::Pawn {
+        north_scan_board.spaces[0][6] = Some(Box::new(chess::pieces::Pawn {
             made_initial_move: false,
             owner: chess::player::Player::One,
+        }));
+        north_scan_board.spaces[0][7] = Some(Box::new(chess::pieces::Pawn {
+            made_initial_move: false,
+            owner: chess::player::Player::Two,
         }));
 
         north_scan_board
+    }
+
+    fn setup_east_scan_board() -> ClassicChessBoard {
+        let mut eats_scan_board = chess::board::ClassicChessBoard::default();
+
+        eats_scan_board.spaces[4][0] = Some(Box::new(chess::pieces::Pawn {
+            made_initial_move: false,
+            owner: chess::player::Player::One,
+        }));
+
+        eats_scan_board.spaces[6][0] = Some(Box::new(chess::pieces::Pawn {
+            made_initial_move: false,
+            owner: chess::player::Player::One,
+        }));
+        eats_scan_board.spaces[7][0] = Some(Box::new(chess::pieces::Pawn {
+            made_initial_move: false,
+            owner: chess::player::Player::One,
+        }));
+
+        eats_scan_board
     }
 
     #[test]
@@ -215,6 +243,19 @@ mod tests {
     }
 
     #[test]
+    fn test_north_scan_gets_closest_piece() -> Result<(), String> {
+        let board = setup_south_scan_board();
+
+        assert!(
+            board
+                .scan_direction(0, 7, CompassDirection::North, None)
+                .is_some_and(|piece| matches!(piece.owner(), Player::One)),
+            "North piece scan did not get the closest piece in range"
+        );
+        Ok(())
+    }
+
+    #[test]
     fn test_south_scan_with_empty_board() -> Result<(), String> {
         let board = setup_empty_board();
 
@@ -233,7 +274,7 @@ mod tests {
 
         assert!(
             board
-                .scan_direction(0, 5, CompassDirection::South, None)
+                .scan_direction(0, 4, CompassDirection::South, None)
                 .is_some(),
             "South piece scan failed to find a piece without a specified range"
         );
@@ -246,7 +287,7 @@ mod tests {
 
         assert!(
             board
-                .scan_direction(0, 5, CompassDirection::South, Some(1))
+                .scan_direction(0, 4, CompassDirection::South, Some(1))
                 .is_none(),
             "South piece scan found a piece that is out of the specified range"
         );
@@ -259,7 +300,7 @@ mod tests {
 
         assert!(
             board
-                .scan_direction(0, 5, CompassDirection::South, Some(2))
+                .scan_direction(0, 4, CompassDirection::South, Some(2))
                 .is_some(),
             "South piece scan could not find a piece that is exactly within the specified range"
         );
