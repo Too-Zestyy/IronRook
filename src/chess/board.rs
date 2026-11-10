@@ -238,8 +238,12 @@ mod tests {
 
     scan_tests! {
         north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
-        south: (CompassDirection::South, (0, 4), (0, 6), (0, 7), 2),
+        north_east: (CompassDirection::NorthEast, (4, 4), (6, 3), (7, 2), 2),
         east: (CompassDirection::East, (4, 0), (6, 0), (7, 0), 2),
+        south_east: (CompassDirection::SouthEast, (4, 4), (6, 6), (7, 7), 2),
+        south: (CompassDirection::South, (0, 4), (0, 6), (0, 7), 2),
+        south_west: (CompassDirection::SouthWest, (4, 4), (2, 6), (1, 7), 2),
         west: (CompassDirection::West, (7, 0), (5, 0), (4, 0), 2),
+        north_west: (CompassDirection::NorthWest, (4, 4), (2, 2), (1, 1), 2),
     }
 }
