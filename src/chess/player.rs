@@ -27,6 +27,16 @@ impl From<Player> for CompassDirection {
         }
     }
 }
+impl From<&Player> for CompassDirection {
+    fn from(value: &Player) -> Self {
+        match value {
+            Player::One => CompassDirection::North,
+            Player::Two => CompassDirection::South,
+            Player::Three => CompassDirection::East,
+            Player::Four => CompassDirection::West,
+        }
+    }
+}
 
 impl From<CompassDirection> for Player {
     fn from(value: CompassDirection) -> Self {

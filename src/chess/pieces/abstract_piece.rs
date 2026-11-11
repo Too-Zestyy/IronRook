@@ -14,7 +14,7 @@ pub struct MoveOption {
 
 pub trait ChessPieceActions {
     fn move_options(
-        &self,
+        &mut self,
         cur_x: BoardCoordinate,
         cur_y: BoardCoordinate,
         board: &ClassicChessBoard,

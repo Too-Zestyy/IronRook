@@ -1,5 +1,7 @@
 use crate::chess::{
-    board::BoardCoordinate, pieces::abstract_piece::ChessPieceActions, player::Player,
+    board::{BoardCoordinate, ChessBoardPieceScan, ClassicChessBoard},
+    pieces::abstract_piece::{ChessPieceActions, MoveOption},
+    player::{CompassDirection, Player},
 };
 
 pub struct Pawn {
@@ -9,12 +11,21 @@ pub struct Pawn {
 
 impl ChessPieceActions for Pawn {
     fn move_options(
-        &self,
+        &mut self,
         cur_x: BoardCoordinate,
         cur_y: BoardCoordinate,
-        board: &crate::chess::board::ClassicChessBoard,
-    ) -> Vec<super::abstract_piece::MoveOption> {
-        todo!()
+        cur_board: &ClassicChessBoard,
+    ) -> Vec<MoveOption> {
+        let possible_moves = Vec::new();
+
+        let piece_directly_infront =
+            cur_board.scan_direction(cur_x, cur_y, self.owner().into(), Some(1));
+
+        if !self.made_initial_move {
+            self.made_initial_move = true;
+        }
+
+        possible_moves
     }
 
     fn owner(&self) -> &Player {

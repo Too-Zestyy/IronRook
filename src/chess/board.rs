@@ -26,7 +26,7 @@ pub type BoardCoordinate = usize;
 impl std::fmt::Display for ClassicChessBoard {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         for y in 0..self.spaces.len() {
-            f.write_str("\n");
+            f.write_str("\n")?;
             for x in 0..self.spaces[y].len() {
                 match &self.spaces[x][y] {
                     Some(piece) => f.write_fmt(format_args!("{}", piece))?,
@@ -255,15 +255,34 @@ impl ChessBoardPieceScan for ClassicChessBoard {
 }
 
 pub trait ChessBoardActions {
-    fn get_piece_actions(&self, x: BoardCoordinate, y: BoardCoordinate) -> Vec<MoveOption>;
+    fn get_piece(
+        &self,
+        x: BoardCoordinate,
+        y: BoardCoordinate,
+    ) -> &Option<Box<dyn ChessPieceActions>>;
+    fn get_piece_mut(
+        &mut self,
+        x: BoardCoordinate,
+        y: BoardCoordinate,
+    ) -> &mut Option<Box<dyn ChessPieceActions>>;
+    // fn get_piece_actions(&mut self, x: BoardCoordinate, y: BoardCoordinate) -> Vec<MoveOption>;
 }
 
 impl ChessBoardActions for ClassicChessBoard {
-    fn get_piece_actions(&self, x: BoardCoordinate, y: BoardCoordinate) -> Vec<MoveOption> {
-        match &self.spaces[x][y] {
-            None => Vec::new(),
-            Some(piece) => piece.move_options(x, y, self),
-        }
+    fn get_piece(
+        &self,
+        x: BoardCoordinate,
+        y: BoardCoordinate,
+    ) -> &Option<Box<dyn ChessPieceActions>> {
+        &self.spaces[x][y]
+    }
+
+    fn get_piece_mut(
+        &mut self,
+        x: BoardCoordinate,
+        y: BoardCoordinate,
+    ) -> &mut Option<Box<dyn ChessPieceActions>> {
+        &mut self.spaces[x][y]
     }
 }
 

@@ -1,6 +1,10 @@
 #![forbid(unsafe_code)]
 
-use crate::chess::{board::ChessBoardPieceScan, player::CompassDirection};
+use crate::chess::{
+    board::{ChessBoardActions, ChessBoardPieceScan},
+    pieces::abstract_piece::MoveOption,
+    player::CompassDirection,
+};
 
 mod chess;
 
@@ -16,6 +20,13 @@ fn main() {
         made_initial_move: false,
         owner: chess::player::Player::One,
     }));
+
+    let piece = board.get_piece_mut(0, 5);
+
+    let options: Option<Vec<MoveOption>> = match piece {
+        Some(piece) => Some(piece.move_options(0, 5, &board)),
+        None => None,
+    };
 
     println!("{}", board);
     println!(
