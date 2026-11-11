@@ -1,4 +1,4 @@
-use std::cmp::max;
+use std::cmp::min;
 
 use crate::chess::{
     pieces::{
@@ -57,6 +57,7 @@ impl ChessBoardPieceScan for ClassicChessBoard {
         direction: CompassDirection,
         range: Option<BoardCoordinate>,
     ) -> Option<&Box<dyn ChessPieceActions>> {
+        // TODO: This match can be written in a much more maintainable way
         match direction {
             CompassDirection::North => {
                 let limit: BoardCoordinate = match range {
@@ -77,9 +78,84 @@ impl ChessBoardPieceScan for ClassicChessBoard {
 
                 None
             }
-            CompassDirection::NorthEast => todo!(),
-            CompassDirection::East => todo!(),
-            CompassDirection::SouthEast => todo!(),
+            CompassDirection::NorthEast => {
+                // If true there are no spaces to scan, so no piece could possibly be found
+                if from_x >= self.spaces.len() - 1 || from_y == 0 {
+                    return None;
+                }
+
+                // Minimum between farthest that can be scanned in X and Y directions
+                // before reaching the edge of the board
+                let max_range = min(self.spaces.len() - from_x, from_y);
+
+                let scan_range = match range {
+                    Some(range) => match range >= max_range {
+                        true => max_range,
+                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
+                    },
+                    None => max_range,
+                };
+
+                for scan_distance in 1..scan_range {
+                    match &self.spaces[from_x + scan_distance][from_y - scan_distance] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
+            CompassDirection::East => {
+                let scan_start_x = from_x + 1;
+
+                let limit: BoardCoordinate = match range {
+                    // Clamp limit to 0 if the range passes the edge of the board
+                    Some(range) => match range > self.spaces.len() - scan_start_x {
+                        true => self.spaces.len(),
+                        false => scan_start_x + range,
+                    },
+                    None => self.spaces.len(),
+                };
+
+                for x in scan_start_x..limit {
+                    match &self.spaces[x][from_y] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
+            CompassDirection::SouthEast => {
+                // If true there are no spaces to scan, so no piece could possibly be found
+                if from_x >= self.spaces.len() - 1 || from_y >= self.spaces[from_x].len() - 1 {
+                    return None;
+                }
+
+                // Minimum between farthest that can be scanned in X and Y directions
+                // before reaching the edge of the board
+                let max_range = min(
+                    self.spaces.len() - from_x,
+                    self.spaces[from_x].len() - from_y,
+                );
+
+                let scan_range = match range {
+                    Some(range) => match range >= max_range {
+                        true => max_range,
+                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
+                    },
+                    None => max_range,
+                };
+
+                for scan_distance in 1..scan_range {
+                    match &self.spaces[from_x + scan_distance][from_y + scan_distance] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
             CompassDirection::South => {
                 let scan_start_y = from_y + 1;
 
@@ -101,9 +177,79 @@ impl ChessBoardPieceScan for ClassicChessBoard {
 
                 None
             }
-            CompassDirection::SouthWest => todo!(),
-            CompassDirection::West => todo!(),
-            CompassDirection::NorthWest => todo!(),
+            CompassDirection::SouthWest => {
+                // If true there are no spaces to scan, so no piece could possibly be found
+                if from_x == 0 || from_y >= self.spaces[from_x].len() - 1 {
+                    return None;
+                }
+
+                // Minimum between farthest that can be scanned in X and Y directions
+                // before reaching the edge of the board
+                let max_range = min(from_x, self.spaces[from_x].len() - from_y);
+
+                let scan_range = match range {
+                    Some(range) => match range >= max_range {
+                        true => max_range,
+                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
+                    },
+                    None => max_range,
+                };
+
+                for scan_distance in 1..scan_range {
+                    match &self.spaces[from_x - scan_distance][from_y + scan_distance] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
+            CompassDirection::West => {
+                let limit: BoardCoordinate = match range {
+                    // Clamp limit to 0 if the range passes the edge of the board
+                    Some(range) => match range > from_x {
+                        true => 0,
+                        false => from_x - range,
+                    },
+                    None => 0,
+                };
+
+                for x in (limit..from_x).rev() {
+                    match &self.spaces[x][from_y] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
+            CompassDirection::NorthWest => {
+                // If true there are no spaces to scan, so no piece could possibly be found
+                if from_x == 0 || from_y == 0 {
+                    return None;
+                }
+
+                // Minimum between farthest that can be scanned in X and Y directions
+                // before reaching the edge of the board
+                let max_range = min(from_x, from_y);
+
+                let scan_range = match range {
+                    Some(range) => match range >= max_range {
+                        true => max_range,
+                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
+                    },
+                    None => max_range,
+                };
+
+                for scan_distance in 1..scan_range {
+                    match &self.spaces[from_x - scan_distance][from_y - scan_distance] {
+                        Some(piece) => return Some(piece),
+                        None => continue,
+                    }
+                }
+
+                None
+            }
         }
     }
 }
@@ -116,7 +262,7 @@ impl ChessBoardActions for ClassicChessBoard {
     fn get_piece_actions(&self, x: BoardCoordinate, y: BoardCoordinate) -> Vec<MoveOption> {
         match &self.spaces[x][y] {
             None => Vec::new(),
-            Some(piece) => piece.move_options(x, y, &self),
+            Some(piece) => piece.move_options(x, y, self),
         }
     }
 }
@@ -130,9 +276,41 @@ mod tests {
         chess::board::ClassicChessBoard::default()
     }
 
-    // TODO: Use macro to write tests for all directions/piece placements
-    // https://stackoverflow.com/questions/34662713/how-can-i-create-parameterized-tests-in-rust
-
+    /// Builds directional scanning unit tests for a specific scan direction and board configuration.
+    ///
+    /// This macro builds tests for expected behaviours based on the board configuration and target range
+    /// which should *exactly* match the distance that a piece to be found is away from the source,
+    /// and another piece directly behind it in the same direction.
+    ///
+    /// It also tests other cases for the direction, such as a scan on an empty board erroneously returning a piece
+    /// or returning a piece that is at the source coordinates of the scan (which shouldn't happen).
+    /// These cases use their own board configurations that are not accessible to be changed.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// // Builds tests for a scan in the `North` direction, with the piece calling the scan located at `spaces[0][7]`,
+    /// // a piece that should be scanned in some cases at `spaces[0][5]`, and another piece
+    /// // that should remain unseen at `spaces[0][4]`.
+    /// //
+    /// // The piece that should be found is 2 spaces away, so the scan range passed to the macro is `2`.
+    /// scan_tests! {
+    ///     north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
+    /// }
+    /// // This sets up a board with pieces for directional scans in the bottom left of the board as shown below where:
+    /// //  - Ｓ is the source for the scan
+    /// //  - Ｔ is the expected target piece to be returned on a successful scan
+    /// //  - Ｎ is a piece that should *not* be seen by the scan
+    /// //
+    /// // ＸＸＸＸＸＸＸＸ
+    /// // ＸＸＸＸＸＸＸＸ
+    /// // ＸＸＸＸＸＸＸＸ
+    /// // ＸＸＸＸＸＸＸＸ
+    /// // ＮＸＸＸＸＸＸＸ
+    /// // ＴＸＸＸＸＸＸＸ
+    /// // ＸＸＸＸＸＸＸＸ
+    /// // ＳＸＸＸＸＸＸＸ
+    /// ```
     macro_rules! scan_tests {
         ($($name:ident: $value:expr,)*) => {
         $(
@@ -257,7 +435,7 @@ mod tests {
 
     scan_tests! {
         north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
-        north_east: (CompassDirection::NorthEast, (4, 4), (6, 3), (7, 2), 2),
+        north_east: (CompassDirection::NorthEast, (4, 4), (6, 2), (7, 1), 2),
         east: (CompassDirection::East, (4, 0), (6, 0), (7, 0), 2),
         south_east: (CompassDirection::SouthEast, (4, 4), (6, 6), (7, 7), 2),
         south: (CompassDirection::South, (0, 4), (0, 6), (0, 7), 2),
