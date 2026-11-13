@@ -21,12 +21,19 @@ fn main() {
         owner: chess::player::Player::One,
     }));
 
-    let piece = board.get_piece_mut(0, 5);
+    let owner = board.piece_owner(0, 5);
 
-    let options: Option<Vec<MoveOption>> = match piece {
-        Some(piece) => Some(piece.move_options(0, 5, &board)),
-        None => None,
-    };
+    let options = board.get_move_options(0, 5);
+
+    // match owner {
+    //     Some(_) => todo!(),
+    //     None => todo!(),
+    // }
+
+    // let options: Option<Vec<MoveOption>> = match piece {
+    //     Some(piece) => Some(piece.move_options(0, 5, &board)),
+    //     None => None,
+    // };
 
     println!("{}", board);
     println!(
@@ -35,6 +42,7 @@ fn main() {
             .scan_direction(0, 7, CompassDirection::North, Some(16))
             .is_some()
     );
+    println!("{:?}", options);
 }
 
 // use axum::{Router, routing::get};

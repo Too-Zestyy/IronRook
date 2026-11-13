@@ -11,19 +11,26 @@ pub struct Pawn {
 
 impl ChessPieceActions for Pawn {
     fn move_options(
-        &mut self,
+        &self,
         cur_x: BoardCoordinate,
         cur_y: BoardCoordinate,
         cur_board: &ClassicChessBoard,
     ) -> Vec<MoveOption> {
-        let possible_moves = Vec::new();
+        let mut possible_moves = Vec::new();
 
         let piece_directly_infront =
             cur_board.scan_direction(cur_x, cur_y, self.owner().into(), Some(1));
 
-        if !self.made_initial_move {
-            self.made_initial_move = true;
+        if piece_directly_infront.is_none() {
+            // possible_moves
+            // TODO: get position 1 in front and push to options - separate out logic to get coords N spaces away in compass direction
+            if !self.made_initial_move {}
         }
+
+        // possible_moves.push(MoveOption {
+        //     move_position: [0, 0],
+        //     take_position: None,
+        // });
 
         possible_moves
     }

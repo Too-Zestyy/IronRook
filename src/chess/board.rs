@@ -5,7 +5,7 @@ use crate::chess::{
         King, Knight, Pawn,
         abstract_piece::{ChessPieceActions, MoveOption},
     },
-    player::CompassDirection,
+    player::{CompassDirection, Player},
 };
 
 #[derive(Default)]
@@ -40,6 +40,7 @@ impl std::fmt::Display for ClassicChessBoard {
     }
 }
 pub trait ChessBoardPieceScan {
+    // TODO: Return coords of found piece? (would allow for coords to be passed to pieces)
     fn scan_direction(
         &self,
         from_x: BoardCoordinate,
@@ -265,6 +266,8 @@ pub trait ChessBoardActions {
         x: BoardCoordinate,
         y: BoardCoordinate,
     ) -> &mut Option<Box<dyn ChessPieceActions>>;
+    fn piece_owner(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<&Player>;
+    fn get_move_options(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<Vec<MoveOption>>;
     // fn get_piece_actions(&mut self, x: BoardCoordinate, y: BoardCoordinate) -> Vec<MoveOption>;
 }
 
@@ -283,6 +286,20 @@ impl ChessBoardActions for ClassicChessBoard {
         y: BoardCoordinate,
     ) -> &mut Option<Box<dyn ChessPieceActions>> {
         &mut self.spaces[x][y]
+    }
+
+    fn get_move_options(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<Vec<MoveOption>> {
+        match &self.spaces[x][y] {
+            Some(piece) => Some(piece.move_options(x, y, &self)),
+            None => None,
+        }
+    }
+
+    fn piece_owner(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<&Player> {
+        match &self.spaces[x][y] {
+            Some(piece) => Some(piece.owner()),
+            None => None,
+        }
     }
 }
 
