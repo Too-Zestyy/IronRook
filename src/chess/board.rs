@@ -300,9 +300,9 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
         let target_y: BoardCoordinate = match direction {
             CompassDirection::East | CompassDirection::West => from_y,
             CompassDirection::SouthWest | CompassDirection::South | CompassDirection::SouthEast => {
-                let expected_x = from_y + distance;
-                match expected_x > self.spaces.len() {
-                    true => expected_x,
+                let expected_y = from_y + distance;
+                match expected_y > self.spaces[target_x].len() {
+                    true => expected_y,
                     false => return Err(OutOfBounds),
                 }
             }
