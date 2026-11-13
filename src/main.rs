@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 use crate::chess::{
-    board::{ChessBoardActions, ChessBoardPieceScan},
+    board::{ChessBoardActions, ChessBoardPieceRequests},
     pieces::abstract_piece::MoveOption,
     player::CompassDirection,
 };

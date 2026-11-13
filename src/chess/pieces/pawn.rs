@@ -1,5 +1,5 @@
 use crate::chess::{
-    board::{BoardCoordinate, ChessBoardPieceScan, ClassicChessBoard},
+    board::{BoardCoordinate, ChessBoardPieceRequests, ClassicChessBoard},
     pieces::abstract_piece::{ChessPieceActions, MoveOption},
     player::{CompassDirection, Player},
 };

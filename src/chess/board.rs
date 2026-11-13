@@ -1,6 +1,7 @@
 use std::cmp::min;
 
 use crate::chess::{
+    board::UnavailableSpaceReason::OutOfBounds,
     pieces::{
         King, Knight, Pawn,
         abstract_piece::{ChessPieceActions, MoveOption},
@@ -39,7 +40,13 @@ impl std::fmt::Display for ClassicChessBoard {
         f.write_str("\n\x1fThis is the print for a classic chess board!")
     }
 }
-pub trait ChessBoardPieceScan {
+
+pub enum UnavailableSpaceReason {
+    PieceOnSpace,
+    OutOfBounds,
+}
+
+pub trait ChessBoardPieceRequests {
     // TODO: Return coords of found piece? (would allow for coords to be passed to pieces)
     fn scan_direction(
         &self,
@@ -48,9 +55,20 @@ pub trait ChessBoardPieceScan {
         direction: CompassDirection,
         range: Option<BoardCoordinate>,
     ) -> Option<&Box<dyn ChessPieceActions>>;
+
+    /// Returns the coords `distance` away from the specified coords in the specified `direction`,
+    /// if the space is available on the board.
+    fn get_space_coords(
+        &self,
+        from_x: BoardCoordinate,
+        from_y: BoardCoordinate,
+        direction: CompassDirection,
+        distance: BoardCoordinate,
+    ) -> Result<(BoardCoordinate, BoardCoordinate), UnavailableSpaceReason>;
 }
 
-impl ChessBoardPieceScan for ClassicChessBoard {
+impl ChessBoardPieceRequests for ClassicChessBoard {
+    // TODO: refactor `get_space coords` into function for scan location coords over coord calculation within `scan_direction`
     fn scan_direction(
         &self,
         from_x: BoardCoordinate,
@@ -253,6 +271,51 @@ impl ChessBoardPieceScan for ClassicChessBoard {
             }
         }
     }
+
+    fn get_space_coords(
+        &self,
+        from_x: BoardCoordinate,
+        from_y: BoardCoordinate,
+        direction: CompassDirection,
+        distance: BoardCoordinate,
+    ) -> Result<(BoardCoordinate, BoardCoordinate), UnavailableSpaceReason> {
+        // TODO: Check if direction would find
+        let target_x: BoardCoordinate = match direction {
+            CompassDirection::North | CompassDirection::South => from_x,
+            CompassDirection::NorthEast | CompassDirection::East | CompassDirection::SouthEast => {
+                let expected_x = from_x + distance;
+                match expected_x > self.spaces.len() {
+                    true => expected_x,
+                    false => return Err(OutOfBounds),
+                }
+            }
+            CompassDirection::NorthWest | CompassDirection::West | CompassDirection::SouthWest => {
+                match distance > from_x {
+                    true => return Err(OutOfBounds),
+                    false => from_x - distance,
+                }
+            }
+        };
+
+        let target_y: BoardCoordinate = match direction {
+            CompassDirection::East | CompassDirection::West => from_y,
+            CompassDirection::SouthWest | CompassDirection::South | CompassDirection::SouthEast => {
+                let expected_x = from_y + distance;
+                match expected_x > self.spaces.len() {
+                    true => expected_x,
+                    false => return Err(OutOfBounds),
+                }
+            }
+            CompassDirection::NorthWest | CompassDirection::North | CompassDirection::NorthEast => {
+                match distance > from_y {
+                    true => return Err(OutOfBounds),
+                    false => from_y - distance,
+                }
+            }
+        };
+
+        Ok((target_x, target_y))
+    }
 }
 
 pub trait ChessBoardActions {
@@ -289,10 +352,9 @@ impl ChessBoardActions for ClassicChessBoard {
     }
 
     fn get_move_options(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<Vec<MoveOption>> {
-        match &self.spaces[x][y] {
-            Some(piece) => Some(piece.move_options(x, y, &self)),
-            None => None,
-        }
+        self.spaces[x][y]
+            .as_ref()
+            .map(|piece| piece.move_options(x, y, self))
     }
 
     fn piece_owner(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<&Player> {
@@ -311,6 +373,8 @@ mod tests {
     fn setup_empty_board() -> ClassicChessBoard {
         chess::board::ClassicChessBoard::default()
     }
+
+    // TODO: Add unit tests for `get_space_coords`
 
     /// Builds directional scanning unit tests for a specific scan direction and board configuration.
     ///
