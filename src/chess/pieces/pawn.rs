@@ -1,7 +1,7 @@
 use crate::chess::{
     board::{BoardCoordinate, ChessBoardPieceRequests, ClassicChessBoard},
     pieces::abstract_piece::{ChessPieceActions, MoveOption},
-    player::{CompassDirection, Player},
+    player::{CompassDirection, CompassDirectionActions, Player},
 };
 
 pub struct Pawn {
@@ -18,8 +18,17 @@ impl ChessPieceActions for Pawn {
     ) -> Vec<MoveOption> {
         let mut possible_moves = Vec::new();
 
+        let piece_direction: CompassDirection = self.owner().into();
+        let clockwise_take_direction = piece_direction.clockwise();
+        let anticlockwise_take_direction = piece_direction.anti_clockwise();
+
         let piece_directly_infront =
-            cur_board.scan_direction(cur_x, cur_y, self.owner().into(), Some(1));
+            cur_board.scan_direction(cur_x, cur_y, piece_direction, Some(1));
+
+        let clockwise_take_piece =
+            cur_board.scan_direction(cur_x, cur_y, clockwise_take_direction, Some(1));
+        let anticlockwise_take_piece =
+            cur_board.scan_direction(cur_x, cur_y, anticlockwise_take_direction, Some(1));
 
         if piece_directly_infront.is_none() {
             // possible_moves

@@ -17,6 +17,39 @@ pub enum CompassDirection {
     NorthWest,
 }
 
+pub trait CompassDirectionActions {
+    fn clockwise(&self) -> CompassDirection;
+    fn anti_clockwise(&self) -> CompassDirection;
+}
+
+impl CompassDirectionActions for CompassDirection {
+    fn clockwise(&self) -> CompassDirection {
+        match self {
+            CompassDirection::North => CompassDirection::NorthEast,
+            CompassDirection::NorthEast => CompassDirection::East,
+            CompassDirection::East => CompassDirection::SouthEast,
+            CompassDirection::SouthEast => CompassDirection::South,
+            CompassDirection::South => CompassDirection::SouthWest,
+            CompassDirection::SouthWest => CompassDirection::West,
+            CompassDirection::West => CompassDirection::NorthWest,
+            CompassDirection::NorthWest => CompassDirection::North,
+        }
+    }
+
+    fn anti_clockwise(&self) -> CompassDirection {
+        match self {
+            CompassDirection::North => CompassDirection::NorthWest,
+            CompassDirection::NorthEast => CompassDirection::North,
+            CompassDirection::East => CompassDirection::NorthEast,
+            CompassDirection::SouthEast => CompassDirection::East,
+            CompassDirection::South => CompassDirection::SouthEast,
+            CompassDirection::SouthWest => CompassDirection::South,
+            CompassDirection::West => CompassDirection::SouthWest,
+            CompassDirection::NorthWest => CompassDirection::West,
+        }
+    }
+}
+
 impl From<Player> for CompassDirection {
     fn from(value: Player) -> Self {
         match value {

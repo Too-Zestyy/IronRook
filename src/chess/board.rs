@@ -62,13 +62,13 @@ pub trait ChessBoardPieceRequests {
         &self,
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
-        direction: CompassDirection,
+        direction: &CompassDirection,
         distance: BoardCoordinate,
     ) -> Result<(BoardCoordinate, BoardCoordinate), UnavailableSpaceReason>;
 }
 
 impl ChessBoardPieceRequests for ClassicChessBoard {
-    // TODO: refactor `get_space coords` into function for scan location coords over coord calculation within `scan_direction`
+    // TODO: Use explicit distance argument to return found piece distance from source
     fn scan_direction(
         &self,
         from_x: BoardCoordinate,
@@ -76,198 +76,57 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
         direction: CompassDirection,
         range: Option<BoardCoordinate>,
     ) -> Option<&Box<dyn ChessPieceActions>> {
-        // TODO: This match can be written in a much more maintainable way
-        match direction {
-            CompassDirection::North => {
-                let limit: BoardCoordinate = match range {
-                    // Clamp limit to 0 if the range passes the edge of the board
-                    Some(range) => match range > from_y {
-                        true => 0,
-                        false => from_y - range,
-                    },
-                    None => 0,
-                };
+        match range {
+            Some(range) => {
+                for distance in 1..range + 1 {
+                    let space_coords = self.get_space_coords(from_x, from_y, &direction, distance);
 
-                for y in (limit..from_y).rev() {
-                    match &self.spaces[from_x][y] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
+                    match space_coords {
+                        Ok(coords) => {
+                            match &self.spaces[coords.0][coords.1] {
+                                //                 Some(piece) => return Some(piece),
+                                //                 None => continue,
+                                //             }
+                                Some(piece) => return Some(piece),
+                                None => continue,
+                            }
+                        }
+                        Err(err) => match err {
+                            UnavailableSpaceReason::PieceOnSpace => {
+                                panic!("`get_space_coords` should never evaluate piece presence")
+                            }
+                            OutOfBounds => {
+                                return None;
+                            }
+                        },
                     }
                 }
-
                 None
             }
-            CompassDirection::NorthEast => {
-                // If true there are no spaces to scan, so no piece could possibly be found
-                if from_x >= self.spaces.len() - 1 || from_y == 0 {
-                    return None;
-                }
+            None => {
+                let mut distance = 1;
+                loop {
+                    let space_coords = self.get_space_coords(from_x, from_y, &direction, distance);
+                    distance += 1;
 
-                // Minimum between farthest that can be scanned in X and Y directions
-                // before reaching the edge of the board
-                let max_range = min(self.spaces.len() - from_x, from_y);
-
-                let scan_range = match range {
-                    Some(range) => match range >= max_range {
-                        true => max_range,
-                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
-                    },
-                    None => max_range,
-                };
-
-                for scan_distance in 1..scan_range {
-                    match &self.spaces[from_x + scan_distance][from_y - scan_distance] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
+                    match space_coords {
+                        Ok(coords) => {
+                            match &self.spaces[coords.0][coords.1] {
+                                //                 Some(piece) => return Some(piece),
+                                //                 None => continue,
+                                //             }
+                                Some(piece) => return Some(piece),
+                                None => continue,
+                            }
+                        }
+                        Err(err) => match err {
+                            UnavailableSpaceReason::PieceOnSpace => {
+                                panic!("`get_space_coords` should never evaluate piece presence")
+                            }
+                            OutOfBounds => return None,
+                        },
                     }
                 }
-
-                None
-            }
-            CompassDirection::East => {
-                let scan_start_x = from_x + 1;
-
-                let limit: BoardCoordinate = match range {
-                    // Clamp limit to 0 if the range passes the edge of the board
-                    Some(range) => match range > self.spaces.len() - scan_start_x {
-                        true => self.spaces.len(),
-                        false => scan_start_x + range,
-                    },
-                    None => self.spaces.len(),
-                };
-
-                for x in scan_start_x..limit {
-                    match &self.spaces[x][from_y] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
-                    }
-                }
-
-                None
-            }
-            CompassDirection::SouthEast => {
-                // If true there are no spaces to scan, so no piece could possibly be found
-                if from_x >= self.spaces.len() - 1 || from_y >= self.spaces[from_x].len() - 1 {
-                    return None;
-                }
-
-                // Minimum between farthest that can be scanned in X and Y directions
-                // before reaching the edge of the board
-                let max_range = min(
-                    self.spaces.len() - from_x,
-                    self.spaces[from_x].len() - from_y,
-                );
-
-                let scan_range = match range {
-                    Some(range) => match range >= max_range {
-                        true => max_range,
-                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
-                    },
-                    None => max_range,
-                };
-
-                for scan_distance in 1..scan_range {
-                    match &self.spaces[from_x + scan_distance][from_y + scan_distance] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
-                    }
-                }
-
-                None
-            }
-            CompassDirection::South => {
-                let scan_start_y = from_y + 1;
-
-                let limit: BoardCoordinate = match range {
-                    // Clamp limit to 0 if the range passes the edge of the board
-                    Some(range) => match range > self.spaces[from_x].len() - scan_start_y {
-                        true => self.spaces[from_x].len(),
-                        false => scan_start_y + range,
-                    },
-                    None => self.spaces[from_x].len(),
-                };
-
-                for y in scan_start_y..limit {
-                    match &self.spaces[from_x][y] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
-                    }
-                }
-
-                None
-            }
-            CompassDirection::SouthWest => {
-                // If true there are no spaces to scan, so no piece could possibly be found
-                if from_x == 0 || from_y >= self.spaces[from_x].len() - 1 {
-                    return None;
-                }
-
-                // Minimum between farthest that can be scanned in X and Y directions
-                // before reaching the edge of the board
-                let max_range = min(from_x, self.spaces[from_x].len() - from_y);
-
-                let scan_range = match range {
-                    Some(range) => match range >= max_range {
-                        true => max_range,
-                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
-                    },
-                    None => max_range,
-                };
-
-                for scan_distance in 1..scan_range {
-                    match &self.spaces[from_x - scan_distance][from_y + scan_distance] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
-                    }
-                }
-
-                None
-            }
-            CompassDirection::West => {
-                let limit: BoardCoordinate = match range {
-                    // Clamp limit to 0 if the range passes the edge of the board
-                    Some(range) => match range > from_x {
-                        true => 0,
-                        false => from_x - range,
-                    },
-                    None => 0,
-                };
-
-                for x in (limit..from_x).rev() {
-                    match &self.spaces[x][from_y] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
-                    }
-                }
-
-                None
-            }
-            CompassDirection::NorthWest => {
-                // If true there are no spaces to scan, so no piece could possibly be found
-                if from_x == 0 || from_y == 0 {
-                    return None;
-                }
-
-                // Minimum between farthest that can be scanned in X and Y directions
-                // before reaching the edge of the board
-                let max_range = min(from_x, from_y);
-
-                let scan_range = match range {
-                    Some(range) => match range >= max_range {
-                        true => max_range,
-                        false => range + 1, // 1 added to allow for the exclusive bound to be accounted for
-                    },
-                    None => max_range,
-                };
-
-                for scan_distance in 1..scan_range {
-                    match &self.spaces[from_x - scan_distance][from_y - scan_distance] {
-                        Some(piece) => return Some(piece),
-                        None => continue,
-                    }
-                }
-
-                None
             }
         }
     }
@@ -276,7 +135,7 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
         &self,
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
-        direction: CompassDirection,
+        direction: &CompassDirection,
         distance: BoardCoordinate,
     ) -> Result<(BoardCoordinate, BoardCoordinate), UnavailableSpaceReason> {
         // TODO: Check if direction would find
@@ -284,9 +143,9 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
             CompassDirection::North | CompassDirection::South => from_x,
             CompassDirection::NorthEast | CompassDirection::East | CompassDirection::SouthEast => {
                 let expected_x = from_x + distance;
-                match expected_x > self.spaces.len() {
-                    true => expected_x,
-                    false => return Err(OutOfBounds),
+                match expected_x >= self.spaces.len() {
+                    true => return Err(OutOfBounds),
+                    false => expected_x,
                 }
             }
             CompassDirection::NorthWest | CompassDirection::West | CompassDirection::SouthWest => {
@@ -301,9 +160,9 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
             CompassDirection::East | CompassDirection::West => from_y,
             CompassDirection::SouthWest | CompassDirection::South | CompassDirection::SouthEast => {
                 let expected_y = from_y + distance;
-                match expected_y > self.spaces[target_x].len() {
-                    true => expected_y,
-                    false => return Err(OutOfBounds),
+                match expected_y >= self.spaces[target_x].len() {
+                    true => return Err(OutOfBounds),
+                    false => expected_y,
                 }
             }
             CompassDirection::NorthWest | CompassDirection::North | CompassDirection::NorthEast => {
