@@ -496,7 +496,7 @@ mod tests {
                 }
 
                 #[test]
-                fn test_scan_gets_closest_piece_distance() -> Result<(), String> {
+                fn test_scan_gets_closest_piece_distance_without_range() -> Result<(), String> {
                     let (direction, scanning_piece_coords, _, _, expected_distance) = $value;
                     let board = setup_scan_board();
 
@@ -514,13 +514,50 @@ mod tests {
                             );
                         }
                     }
+                    Ok(())
+                }
 
-                    // assert!(
-                    //     board
-                    //         .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
-                    //         .is_some_and(|(_, distance)| expected_distance == distance),
-                    //     "Scan did not get the correct distance for the closest piece in range (expected {}, got {})", expected_distance, distance
-                    // );
+                #[test]
+                fn test_scan_gets_closest_piece_distance_at_exact_range() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, expected_distance) = $value;
+                    let board = setup_scan_board();
+
+                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(expected_distance));
+
+                    match scan_result {
+                        None => {panic!("No piece found when testing distance for closest piece in scan");}
+                        Some(res) => {
+                            let (_, actual_distance) = res;
+
+                            assert_eq!(
+                                expected_distance, actual_distance,
+                                "Scan did not get the correct distance for the closest piece in range (expected {}, got {})",
+                                expected_distance, actual_distance
+                            );
+                        }
+                    }
+                    Ok(())
+                }
+
+                #[test]
+                fn test_scan_gets_closest_piece_distance_with_excessive_range() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, expected_distance) = $value;
+                    let board = setup_scan_board();
+
+                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(9999999));
+
+                    match scan_result {
+                        None => {panic!("No piece found when testing distance for closest piece in scan");}
+                        Some(res) => {
+                            let (_, actual_distance) = res;
+
+                            assert_eq!(
+                                expected_distance, actual_distance,
+                                "Scan did not get the correct distance for the closest piece in range (expected {}, got {})",
+                                expected_distance, actual_distance
+                            );
+                        }
+                    }
                     Ok(())
                 }
 
