@@ -33,7 +33,6 @@ impl std::fmt::Display for ClassicChessBoard {
                     Some(piece) => f.write_fmt(format_args!("{}", piece))?,
                     None => f.write_str(" N ")?,
                 }
-                // f.write_fmt(format_args!("Space {} {}", x, y));
             }
         }
 
@@ -48,14 +47,14 @@ pub enum UnavailableSpaceReason {
 }
 
 pub trait ChessBoardPieceRequests {
-    // TODO: Return coords of found piece? (would allow for coords to be passed to pieces)
+    //. Scans in a direction from a set of specified coordinates, returning the piece found and distance from the source if any.
     fn scan_direction(
         &self,
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
         direction: CompassDirection,
         range: Option<BoardCoordinate>,
-    ) -> Option<&Box<dyn ChessPieceActions>>;
+    ) -> Option<(&Box<dyn ChessPieceActions>, BoardCoordinate)>;
 
     /// Returns the coords `distance` away from the specified coords in the specified `direction`,
     /// if the space is available on the board.
@@ -76,7 +75,7 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
         from_y: BoardCoordinate,
         direction: CompassDirection,
         range: Option<BoardCoordinate>,
-    ) -> Option<&Box<dyn ChessPieceActions>> {
+    ) -> Option<(&Box<dyn ChessPieceActions>, BoardCoordinate)> {
         match range {
             Some(range) => {
                 for distance in 1..range + 1 {
@@ -88,7 +87,7 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
                                 //                 Some(piece) => return Some(piece),
                                 //                 None => continue,
                                 //             }
-                                Some(piece) => return Some(piece),
+                                Some(piece) => return Some((piece, distance)),
                                 None => continue,
                             }
                         }
@@ -108,7 +107,6 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
                 let mut distance = 1;
                 loop {
                     let space_coords = self.get_space_coords(from_x, from_y, &direction, distance);
-                    distance += 1;
 
                     match space_coords {
                         Ok(coords) => {
@@ -116,8 +114,8 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
                                 //                 Some(piece) => return Some(piece),
                                 //                 None => continue,
                                 //             }
-                                Some(piece) => return Some(piece),
-                                None => continue,
+                                Some(piece) => return Some((piece, distance)),
+                                None => distance += 1,
                             }
                         }
                         Err(err) => match err {
@@ -398,11 +396,11 @@ mod tests {
 
                     scan_board.spaces[closer_piece_coords.0][closer_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
                         made_initial_move: false,
-                        owner: chess::player::Player::One,
+                        owner: chess::player::Player::Two,
                     }));
                     scan_board.spaces[farther_piece_coords.0][farther_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
                         made_initial_move: false,
-                        owner: chess::player::Player::One,
+                        owner: chess::player::Player::Three,
                     }));
 
                     scan_board
@@ -491,7 +489,7 @@ mod tests {
                     assert!(
                         board
                             .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
-                            .is_some_and(|piece| matches!(piece.owner(), Player::One)),
+                            .is_some_and(|(piece, _)| matches!(piece.owner(), Player::Two)),
                         "Scan did not get the closest piece in range"
                     );
                     Ok(())
