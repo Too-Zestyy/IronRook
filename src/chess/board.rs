@@ -483,7 +483,7 @@ mod tests {
 
                 #[test]
                 fn test_scan_gets_closest_piece() -> Result<(), String> {
-                    let (direction, scanning_piece_coords, _, _, _) = $value;
+                    let (direction, scanning_piece_coords, _, _, closest_piece_distance) = $value;
                     let board = setup_scan_board();
 
                     assert!(
@@ -492,6 +492,35 @@ mod tests {
                             .is_some_and(|(piece, _)| matches!(piece.owner(), Player::Two)),
                         "Scan did not get the closest piece in range"
                     );
+                    Ok(())
+                }
+
+                #[test]
+                fn test_scan_gets_closest_piece_distance() -> Result<(), String> {
+                    let (direction, scanning_piece_coords, _, _, expected_distance) = $value;
+                    let board = setup_scan_board();
+
+                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None);
+
+                    match scan_result {
+                        None => {panic!("No piece found when testing distance for closest piece in scan");}
+                        Some(res) => {
+                            let (_, actual_distance) = res;
+
+                            assert_eq!(
+                                expected_distance, actual_distance,
+                                "Scan did not get the correct distance for the closest piece in range (expected {}, got {})",
+                                expected_distance, actual_distance
+                            );
+                        }
+                    }
+
+                    // assert!(
+                    //     board
+                    //         .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                    //         .is_some_and(|(_, distance)| expected_distance == distance),
+                    //     "Scan did not get the correct distance for the closest piece in range (expected {}, got {})", expected_distance, distance
+                    // );
                     Ok(())
                 }
 
