@@ -9,8 +9,8 @@ use crate::chess::{
 /// Move and take locations are kept independent for when the two need to be separate location (i.e. *En passant*).
 #[derive(Debug)]
 pub struct MoveOption {
-    pub(crate) move_position: [u8; 2],
-    pub(crate) take_position: Option<[u8; 2]>,
+    pub move_position: [u8; 2],
+    pub take_position: Option<[u8; 2]>,
 }
 
 pub trait ChessPieceActions {

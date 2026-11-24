@@ -41,6 +41,7 @@ impl std::fmt::Display for ClassicChessBoard {
     }
 }
 
+#[derive(Debug)]
 pub enum UnavailableSpaceReason {
     PieceOnSpace,
     OutOfBounds,
@@ -233,44 +234,153 @@ mod tests {
         chess::board::ClassicChessBoard::default()
     }
 
-    // TODO: Add unit tests for `get_space_coords`
+    mod get_space_coords {
+        // TODO: Add unit tests for `get_space_coords`
+        use super::*;
 
-    /// Builds directional scanning unit tests for a specific scan direction and board configuration.
-    ///
-    /// This macro builds tests for expected behaviours based on the board configuration and target range
-    /// which should *exactly* match the distance that a piece to be found is away from the source,
-    /// and another piece directly behind it in the same direction.
-    ///
-    /// It also tests other cases for the direction, such as a scan on an empty board erroneously returning a piece
-    /// or returning a piece that is at the source coordinates of the scan (which shouldn't happen).
-    /// These cases use their own board configurations that are not accessible to be changed.
-    ///
-    /// # Example
-    ///
-    /// ```
-    /// // Builds tests for a scan in the `North` direction, with the piece calling the scan located at `spaces[0][7]`,
-    /// // a piece that should be scanned in some cases at `spaces[0][5]`, and another piece
-    /// // that should remain unseen at `spaces[0][4]`.
-    /// //
-    /// // The piece that should be found is 2 spaces away, so the scan range passed to the macro is `2`.
-    /// scan_tests! {
-    ///     north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
-    /// }
-    /// // This sets up a board with pieces for directional scans in the bottom left of the board as shown below where:
-    /// //  - Ｓ is the source for the scan
-    /// //  - Ｔ is the expected target piece to be returned on a successful scan
-    /// //  - Ｎ is a piece that should *not* be seen by the scan
-    /// //
-    /// // ＸＸＸＸＸＸＸＸ
-    /// // ＸＸＸＸＸＸＸＸ
-    /// // ＸＸＸＸＸＸＸＸ
-    /// // ＸＸＸＸＸＸＸＸ
-    /// // ＮＸＸＸＸＸＸＸ
-    /// // ＴＸＸＸＸＸＸＸ
-    /// // ＸＸＸＸＸＸＸＸ
-    /// // ＳＸＸＸＸＸＸＸ
-    /// ```
-    macro_rules! scan_tests {
+        /// Builds tests ensuring `get_space_coords` behaves as expected both for in and out-of-bounds coordinate requests.
+        ///
+        /// The macro takes:
+        /// - A direction to test
+        /// - Valid source coordinate to step one space from
+        /// - Invalid coordinate(s) to use for out-of bounds testing
+        /// - The expected polarity of the direction on each axis (1 for positive, -1 for negative, 0 for no movement)
+        /// - A distance that is exactly long enough to make all invalid coordinates reach an out-of-bounds state
+        macro_rules! get_space_coords_tests {
+            ($($name:ident: $value:expr,)*) => {$(
+                mod $name {
+                    use super::*;
+
+                    #[test]
+                    fn test_single_coord_movement() -> Result<(), String> {
+                        let (direction, start_coords, _, x_move_sign, y_move_sign, _) = $value;
+
+                        let board = setup_empty_board();
+
+                        let expected_coords = (
+                            match x_move_sign {
+                                1 => start_coords.0 + 1,
+                                0 => start_coords.0,
+                                -1 => start_coords.0 - 1,
+                                _ => panic!("Test configured incorrectly - invalid X coord sign value passed (got {} when value must be 1, 0 or -1)", x_move_sign)
+                            },
+                            match y_move_sign {
+                                1 => start_coords.1 + 1,
+                                0 => start_coords.1,
+                                -1 => start_coords.1 - 1,
+                                _ => panic!("Test configured incorrectly - invalid Y coord sign value passed (got {} when value must be 1, 0 or -1)", y_move_sign)
+                            },
+                        );
+
+                        let new_coords = board.get_space_coords(start_coords.0, start_coords.1, &direction, 1);
+                        match new_coords {
+                            Ok(new_coords) => {
+                                assert_eq!(
+                                    expected_coords,
+                                    new_coords,
+                                    "Moving north 1 space did not alter coordinates as expected (expected {:?}, got {:?})",
+                                    expected_coords,
+                                    new_coords
+                                )
+                            }
+                            Err(_) => panic!(
+                                "Expected valid coordinate movement resulted in an unavailable space error"
+                            ),
+                        }
+                        Ok(())
+                    }
+
+                    #[test]
+                    fn test_excessive_distance_throws_error() -> Result<(), String> {
+                        let (direction, _, invalid_coord_sets, _, _, excessive_distance) = $value;
+
+                        let board = setup_empty_board();
+
+                        let mut failed_coord_sets = Vec::new();
+
+                        for coord_set in invalid_coord_sets {
+
+
+                            let new_coords = board.get_space_coords(coord_set.0, coord_set.1, &direction, excessive_distance);
+
+                            match new_coords {
+                                Ok(_) => {
+                                    failed_coord_sets.push(coord_set);
+                                    // panic!("Got in bounds coordinate set when distance passed should be out of bounds (got {:?})", new_coords)
+                                },
+                                Err(err) => {
+                                    match err {
+                                        chess::board::UnavailableSpaceReason::PieceOnSpace => {
+                                            panic!("`get_space_coords` should never evaluate piece presence (got {:?})", err)
+                                        },
+                                        chess::board::UnavailableSpaceReason::OutOfBounds => {},
+                                    }
+                                }
+                            }
+                        }
+
+                        if !failed_coord_sets.is_empty() {
+                            panic!("An out of bounds error was not raised when expected for the following coordinate sets: {:?}", failed_coord_sets);
+                        }
+
+                        Ok(())
+                    }
+                }
+            )*
+        };
+        }
+
+        get_space_coords_tests! {
+            north: (CompassDirection::North, (3, 3), [(0, 3)], 0, -1, 4),
+            north_east: (CompassDirection::NorthEast, (4, 4), [(4, 5), (0, 3)], 1, -1, 4),
+            east: (CompassDirection::East, (4, 4), [(4, 0),], 1, 0, 4),
+            south_east: (CompassDirection::SouthEast, (4, 4), [(4, 0), (4, 0)], 1, 1, 4),
+            south: (CompassDirection::South, (4, 4), [(0, 4),], 0, 1, 4),
+            south_west: (CompassDirection::SouthWest, (4, 4), [(8, 4), (3, 0)], -1, 1, 4),
+            west: (CompassDirection::West, (3, 3), [(3, 0),], -1, 0, 4),
+            north_west: (CompassDirection::NorthWest, (3, 3), [(8, 3), (3, 8)], -1, -1, 4),
+        }
+    }
+
+    mod scan {
+        use super::*;
+
+        /// Builds directional scanning unit tests for a specific scan direction and board configuration.
+        ///
+        /// This macro builds tests for expected behaviours based on the board configuration and target range
+        /// which should *exactly* match the distance that a piece to be found is away from the source,
+        /// and another piece directly behind it in the same direction.
+        ///
+        /// It also tests other cases for the direction, such as a scan on an empty board erroneously returning a piece
+        /// or returning a piece that is at the source coordinates of the scan (which shouldn't happen).
+        /// These cases use their own board configurations that are not accessible to be changed.
+        ///
+        /// # Example
+        ///
+        /// ```
+        /// // Builds tests for a scan in the `North` direction, with the piece calling the scan located at `spaces[0][7]`,
+        /// // a piece that should be scanned in some cases at `spaces[0][5]`, and another piece
+        /// // that should remain unseen at `spaces[0][4]`.
+        /// //
+        /// // The piece that should be found is 2 spaces away, so the scan range passed to the macro is `2`.
+        /// scan_tests! {
+        ///     north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
+        /// }
+        /// // This sets up a board with pieces for directional scans in the bottom left of the board as shown below where:
+        /// //  - Ｓ is the source for the scan
+        /// //  - Ｔ is the expected target piece to be returned on a successful scan
+        /// //  - Ｎ is a piece that should *not* be seen by the scan
+        /// //
+        /// // ＸＸＸＸＸＸＸＸ
+        /// // ＸＸＸＸＸＸＸＸ
+        /// // ＸＸＸＸＸＸＸＸ
+        /// // ＸＸＸＸＸＸＸＸ
+        /// // ＮＸＸＸＸＸＸＸ
+        /// // ＴＸＸＸＸＸＸＸ
+        /// // ＸＸＸＸＸＸＸＸ
+        /// // ＳＸＸＸＸＸＸＸ
+        /// ```
+        macro_rules! scan_tests {
         ($($name:ident: $value:expr,)*) => {
         $(
             mod $name {
@@ -392,14 +502,15 @@ mod tests {
         }
     }
 
-    scan_tests! {
-        north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
-        north_east: (CompassDirection::NorthEast, (4, 4), (6, 2), (7, 1), 2),
-        east: (CompassDirection::East, (4, 0), (6, 0), (7, 0), 2),
-        south_east: (CompassDirection::SouthEast, (4, 4), (6, 6), (7, 7), 2),
-        south: (CompassDirection::South, (0, 4), (0, 6), (0, 7), 2),
-        south_west: (CompassDirection::SouthWest, (4, 4), (2, 6), (1, 7), 2),
-        west: (CompassDirection::West, (7, 0), (5, 0), (4, 0), 2),
-        north_west: (CompassDirection::NorthWest, (4, 4), (2, 2), (1, 1), 2),
+        scan_tests! {
+            north: (CompassDirection::North, (0, 7), (0, 5), (0, 4), 2),
+            north_east: (CompassDirection::NorthEast, (4, 4), (6, 2), (7, 1), 2),
+            east: (CompassDirection::East, (4, 0), (6, 0), (7, 0), 2),
+            south_east: (CompassDirection::SouthEast, (4, 4), (6, 6), (7, 7), 2),
+            south: (CompassDirection::South, (0, 4), (0, 6), (0, 7), 2),
+            south_west: (CompassDirection::SouthWest, (4, 4), (2, 6), (1, 7), 2),
+            west: (CompassDirection::West, (7, 0), (5, 0), (4, 0), 2),
+            north_west: (CompassDirection::NorthWest, (4, 4), (2, 2), (1, 1), 2),
+        }
     }
 }
