@@ -1,7 +1,7 @@
 use std::fmt::Display;
 
 use crate::chess::{
-    board::{BoardCoordinate, ClassicChessBoard},
+    board::{BoardCoordinate, BoardSpaceCoordinates, ClassicChessBoard},
     player::Player,
 };
 
@@ -9,8 +9,8 @@ use crate::chess::{
 /// Move and take locations are kept independent for when the two need to be separate location (i.e. *En passant*).
 #[derive(Debug)]
 pub struct MoveOption {
-    pub move_position: [u8; 2],
-    pub take_position: Option<[u8; 2]>,
+    pub move_position: BoardSpaceCoordinates,
+    pub take_position: Option<BoardSpaceCoordinates>,
 }
 
 pub trait ChessPieceActions {
@@ -22,6 +22,8 @@ pub trait ChessPieceActions {
     ) -> Vec<MoveOption>;
     fn owner(&self) -> &Player;
     fn string_piece_type(&self) -> &'static str;
+    fn is_vulnerable_to_en_passant(&self) -> &bool;
+    fn can_castle(&self) -> &bool;
 }
 
 impl Display for dyn ChessPieceActions {

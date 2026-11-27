@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum Player {
     One,
     Two,
@@ -20,6 +20,8 @@ pub enum CompassDirection {
 pub trait CompassDirectionActions {
     fn clockwise(&self) -> CompassDirection;
     fn anti_clockwise(&self) -> CompassDirection;
+    fn clockwise_steps(self, steps: usize) -> CompassDirection;
+    fn anti_clockwise_steps(self, steps: usize) -> CompassDirection;
 }
 
 impl CompassDirectionActions for CompassDirection {
@@ -36,6 +38,15 @@ impl CompassDirectionActions for CompassDirection {
         }
     }
 
+    fn clockwise_steps(self, steps: usize) -> CompassDirection {
+        let mut stepped_direction = self;
+        for _ in 0..steps {
+            stepped_direction = stepped_direction.clockwise();
+        }
+
+        stepped_direction
+    }
+
     fn anti_clockwise(&self) -> CompassDirection {
         match self {
             CompassDirection::North => CompassDirection::NorthWest,
@@ -47,6 +58,15 @@ impl CompassDirectionActions for CompassDirection {
             CompassDirection::West => CompassDirection::SouthWest,
             CompassDirection::NorthWest => CompassDirection::West,
         }
+    }
+
+    fn anti_clockwise_steps(self, steps: usize) -> CompassDirection {
+        let mut stepped_direction = self;
+        for _ in 0..steps {
+            stepped_direction = stepped_direction.anti_clockwise();
+        }
+
+        stepped_direction
     }
 }
 

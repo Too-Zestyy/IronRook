@@ -12,13 +12,15 @@ fn main() {
     let mut board = chess::board::ClassicChessBoard::default();
 
     board.spaces[0][7] = Some(Box::new(chess::pieces::Pawn {
-        made_initial_move: false,
+        has_moved: false,
         owner: chess::player::Player::One,
+        vulnerable_to_en_passant: false,
     }));
 
     board.spaces[0][5] = Some(Box::new(chess::pieces::Pawn {
-        made_initial_move: false,
+        has_moved: false,
         owner: chess::player::Player::One,
+        vulnerable_to_en_passant: false,
     }));
 
     let owner = board.piece_owner(0, 5);
@@ -39,7 +41,7 @@ fn main() {
     println!(
         "{:?}",
         board
-            .scan_direction(0, 7, CompassDirection::North, Some(16))
+            .scan_direction(0, 7, &CompassDirection::North, Some(16))
             .is_some()
     );
     println!("{:?}", options);

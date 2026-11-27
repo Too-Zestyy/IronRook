@@ -1,3 +1,9 @@
+pub enum CastlingSide {
+    Queenside,
+    Kingside,
+}
+
 pub struct Rook {
-    made_initial_move: bool,
+    has_moved: bool,
+    castling_side: CastlingSide,
 }

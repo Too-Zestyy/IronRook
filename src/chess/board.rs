@@ -22,6 +22,12 @@ pub struct PlayerPieces {
 
 pub type BoardCoordinate = usize;
 
+#[derive(Debug, PartialEq, Clone)]
+pub struct BoardSpaceCoordinates {
+    x: BoardCoordinate,
+    y: BoardCoordinate,
+}
+
 // #[derive(Default)]
 
 impl std::fmt::Display for ClassicChessBoard {
@@ -52,7 +58,7 @@ pub trait ChessBoardPieceRequests {
         &self,
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
-        direction: CompassDirection,
+        direction: &CompassDirection,
         range: Option<BoardCoordinate>,
     ) -> Option<(&Box<dyn ChessPieceActions>, BoardCoordinate)>;
 
@@ -64,7 +70,7 @@ pub trait ChessBoardPieceRequests {
         from_y: BoardCoordinate,
         direction: &CompassDirection,
         distance: BoardCoordinate,
-    ) -> Result<(BoardCoordinate, BoardCoordinate), UnavailableSpaceReason>;
+    ) -> Result<BoardSpaceCoordinates, UnavailableSpaceReason>;
 }
 
 impl ChessBoardPieceRequests for ClassicChessBoard {
@@ -73,7 +79,7 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
         &self,
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
-        direction: CompassDirection,
+        direction: &CompassDirection,
         range: Option<BoardCoordinate>,
     ) -> Option<(&Box<dyn ChessPieceActions>, BoardCoordinate)> {
         match range {
@@ -83,7 +89,7 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
 
                     match space_coords {
                         Ok(coords) => {
-                            match &self.spaces[coords.0][coords.1] {
+                            match &self.spaces[coords.x][coords.y] {
                                 //                 Some(piece) => return Some(piece),
                                 //                 None => continue,
                                 //             }
@@ -110,7 +116,7 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
 
                     match space_coords {
                         Ok(coords) => {
-                            match &self.spaces[coords.0][coords.1] {
+                            match &self.spaces[coords.x][coords.y] {
                                 //                 Some(piece) => return Some(piece),
                                 //                 None => continue,
                                 //             }
@@ -136,7 +142,7 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
         from_y: BoardCoordinate,
         direction: &CompassDirection,
         distance: BoardCoordinate,
-    ) -> Result<(BoardCoordinate, BoardCoordinate), UnavailableSpaceReason> {
+    ) -> Result<BoardSpaceCoordinates, UnavailableSpaceReason> {
         // TODO: Check if direction would find
         let target_x: BoardCoordinate = match direction {
             CompassDirection::North | CompassDirection::South => from_x,
@@ -172,7 +178,10 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
             }
         };
 
-        Ok((target_x, target_y))
+        Ok(BoardSpaceCoordinates {
+            x: target_x,
+            y: target_y,
+        })
     }
 }
 
@@ -255,20 +264,20 @@ mod tests {
 
                         let board = setup_empty_board();
 
-                        let expected_coords = (
-                            match x_move_sign {
+                        let expected_coords = BoardSpaceCoordinates{
+                            x: match x_move_sign {
                                 1 => start_coords.0 + 1,
                                 0 => start_coords.0,
                                 -1 => start_coords.0 - 1,
                                 _ => panic!("Test configured incorrectly - invalid X coord sign value passed (got {} when value must be 1, 0 or -1)", x_move_sign)
                             },
-                            match y_move_sign {
+                            y: match y_move_sign {
                                 1 => start_coords.1 + 1,
                                 0 => start_coords.1,
                                 -1 => start_coords.1 - 1,
                                 _ => panic!("Test configured incorrectly - invalid Y coord sign value passed (got {} when value must be 1, 0 or -1)", y_move_sign)
-                            },
-                        );
+                            }
+                        };
 
                         let new_coords = board.get_space_coords(start_coords.0, start_coords.1, &direction, 1);
                         match new_coords {
@@ -390,17 +399,20 @@ mod tests {
                     let mut scan_board = chess::board::ClassicChessBoard::default();
 
                     scan_board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
-                        made_initial_move: false,
+                        has_moved: false,
                         owner: chess::player::Player::One,
+                        vulnerable_to_en_passant: false,
                     }));
 
                     scan_board.spaces[closer_piece_coords.0][closer_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
-                        made_initial_move: false,
+                        has_moved: false,
                         owner: chess::player::Player::Two,
+                        vulnerable_to_en_passant: false,
                     }));
                     scan_board.spaces[farther_piece_coords.0][farther_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
-                        made_initial_move: false,
+                        has_moved: false,
                         owner: chess::player::Player::Three,
+                        vulnerable_to_en_passant: false,
                     }));
 
                     scan_board
@@ -412,13 +424,14 @@ mod tests {
                     let mut board = setup_empty_board();
 
                     board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
-                        made_initial_move: false,
+                        has_moved: false,
                         owner: chess::player::Player::One,
+                        vulnerable_to_en_passant: false,
                     }));
 
                     assert!(
                         board
-                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, None)
                             .is_none(),
                         "Piece scan found a piece when the only piece on the board is at the scan source coords"
                     );
@@ -432,7 +445,7 @@ mod tests {
 
                     assert!(
                         board
-                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, None)
                             .is_none(),
                         "Piece scan found a piece when none exist on the board"
                     );
@@ -446,7 +459,7 @@ mod tests {
 
                     assert!(
                         board
-                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, None)
                             .is_some(),
                         "Piece scan failed to find a piece without a specified range"
                     );
@@ -460,7 +473,7 @@ mod tests {
 
                     assert!(
                         board
-                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(range))
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, Some(range))
                             .is_some(),
                         "Scan could not find a piece that is exactly within the specified range"
                     );
@@ -474,7 +487,7 @@ mod tests {
 
                     assert!(
                         board
-                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(range - 1))
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, Some(range - 1))
                             .is_none(),
                         "Scan found a piece that is out of the specified range"
                     );
@@ -488,7 +501,7 @@ mod tests {
 
                     assert!(
                         board
-                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None)
+                            .scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, None)
                             .is_some_and(|(piece, _)| matches!(piece.owner(), Player::Two)),
                         "Scan did not get the closest piece in range"
                     );
@@ -500,7 +513,7 @@ mod tests {
                     let (direction, scanning_piece_coords, _, _, expected_distance) = $value;
                     let board = setup_scan_board();
 
-                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, None);
+                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, None);
 
                     match scan_result {
                         None => {panic!("No piece found when testing distance for closest piece in scan");}
@@ -509,7 +522,7 @@ mod tests {
 
                             assert_eq!(
                                 expected_distance, actual_distance,
-                                "Scan did not get the correct distance for the closest piece in range (expected {}, got {})",
+                                "Scan did not get the correct distance for the closest piece without specified range (expected {}, got {})",
                                 expected_distance, actual_distance
                             );
                         }
@@ -522,7 +535,7 @@ mod tests {
                     let (direction, scanning_piece_coords, _, _, expected_distance) = $value;
                     let board = setup_scan_board();
 
-                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(expected_distance));
+                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, Some(expected_distance));
 
                     match scan_result {
                         None => {panic!("No piece found when testing distance for closest piece in scan");}
@@ -531,7 +544,7 @@ mod tests {
 
                             assert_eq!(
                                 expected_distance, actual_distance,
-                                "Scan did not get the correct distance for the closest piece in range (expected {}, got {})",
+                                "Scan did not get the correct distance for piece at exact range (expected {}, got {})",
                                 expected_distance, actual_distance
                             );
                         }
@@ -544,7 +557,7 @@ mod tests {
                     let (direction, scanning_piece_coords, _, _, expected_distance) = $value;
                     let board = setup_scan_board();
 
-                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, direction, Some(9999999));
+                    let scan_result = board.scan_direction(scanning_piece_coords.0, scanning_piece_coords.1, &direction, Some(9999999));
 
                     match scan_result {
                         None => {panic!("No piece found when testing distance for closest piece in scan");}
@@ -553,7 +566,7 @@ mod tests {
 
                             assert_eq!(
                                 expected_distance, actual_distance,
-                                "Scan did not get the correct distance for the closest piece in range (expected {}, got {})",
+                                "Scan did not get the correct distance for the closest piece in excessive range (expected {}, got {})",
                                 expected_distance, actual_distance
                             );
                         }
