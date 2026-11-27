@@ -181,3 +181,79 @@ impl ChessPieceActions for Pawn {
         "p"
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::chess::{
+        self,
+        board::{BoardSpaceCoordinates, ChessBoardActions},
+    };
+
+    use super::*;
+
+    #[test]
+    fn test_pawn_movement_with_previous_move() -> Result<(), String> {
+        let mut board = chess::board::ClassicChessBoard::default();
+
+        board.spaces[0][7] = Some(Box::new(Pawn {
+            has_moved: true,
+            vulnerable_to_en_passant: false,
+            owner: Player::One,
+        }));
+
+        let expected_moves = vec![MoveOption {
+            move_position: BoardSpaceCoordinates { x: 0, y: 6 },
+            take_position: None,
+        }];
+
+        let actual_moves = board.get_move_options(0, 7);
+
+        match actual_moves {
+            Some(actual_moves) => assert_eq!(
+                expected_moves, actual_moves,
+                "Did not get expected moves for a pawn on a clear board that has previously moved"
+            ),
+            None => {
+                panic!("No moves were output for a pawn on a clear board that has previously moved")
+            }
+        }
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_pawn_movement_without_previous_move() -> Result<(), String> {
+        let mut board = chess::board::ClassicChessBoard::default();
+
+        board.spaces[0][7] = Some(Box::new(Pawn {
+            has_moved: false,
+            vulnerable_to_en_passant: false,
+            owner: Player::One,
+        }));
+
+        let expected_moves = vec![
+            MoveOption {
+                move_position: BoardSpaceCoordinates { x: 0, y: 6 },
+                take_position: None,
+            },
+            MoveOption {
+                move_position: BoardSpaceCoordinates { x: 0, y: 5 },
+                take_position: None,
+            },
+        ];
+
+        let actual_moves = board.get_move_options(0, 7);
+
+        match actual_moves {
+            Some(actual_moves) => assert_eq!(
+                expected_moves, actual_moves,
+                "Did not get expected moves for a pawn on a clear board that has previously moved"
+            ),
+            None => {
+                panic!("No moves were output for a pawn on a clear board that has previously moved")
+            }
+        }
+
+        Ok(())
+    }
+}

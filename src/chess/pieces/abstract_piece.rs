@@ -7,7 +7,7 @@ use crate::chess::{
 
 /// A `MoveOption` represents a single action that a piece is able to take on its turn, such as moving to a specific space or taking a piece.
 /// Move and take locations are kept independent for when the two need to be separate location (i.e. *En passant*).
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct MoveOption {
     pub move_position: BoardSpaceCoordinates,
     pub take_position: Option<BoardSpaceCoordinates>,

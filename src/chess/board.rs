@@ -24,8 +24,8 @@ pub type BoardCoordinate = usize;
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct BoardSpaceCoordinates {
-    x: BoardCoordinate,
-    y: BoardCoordinate,
+    pub x: BoardCoordinate,
+    pub y: BoardCoordinate,
 }
 
 // #[derive(Default)]
