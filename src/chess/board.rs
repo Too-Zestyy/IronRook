@@ -3,21 +3,15 @@ use std::cmp::min;
 use crate::chess::{
     board::UnavailableSpaceReason::OutOfBounds,
     pieces::{
-        King, Knight, Pawn,
-        abstract_piece::{ChessPieceActions, MoveOption},
+        abstract_piece::{ChessPieceEnumActions, MoveOption},
+        piece_types::ChessPiece,
     },
     player::{CompassDirection, Player},
 };
 
 #[derive(Default)]
 pub struct ClassicChessBoard {
-    pub spaces: [[Option<Box<dyn ChessPieceActions>>; 8]; 8],
-}
-
-pub struct PlayerPieces {
-    pub pawns: Vec<Pawn>,
-    pub knights: Vec<Knight>,
-    pub king: King,
+    pub spaces: [[Option<ChessPiece>; 8]; 8],
 }
 
 pub type BoardCoordinate = usize;
@@ -30,21 +24,22 @@ pub struct BoardSpaceCoordinates {
 
 // #[derive(Default)]
 
-impl std::fmt::Display for ClassicChessBoard {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        for y in 0..self.spaces.len() {
-            f.write_str("\n")?;
-            for x in 0..self.spaces[y].len() {
-                match &self.spaces[x][y] {
-                    Some(piece) => f.write_fmt(format_args!("{}", piece))?,
-                    None => f.write_str(" N ")?,
-                }
-            }
-        }
+// TODO: Use for enum pieces board
+// impl std::fmt::Display for ClassicChessBoard {
+//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+//         for y in 0..self.spaces.len() {
+//             f.write_str("\n")?;
+//             for x in 0..self.spaces[y].len() {
+//                 match &self.spaces[x][y] {
+//                     Some(piece) => f.write_fmt(format_args!("{}", piece))?,
+//                     None => f.write_str(" N ")?,
+//                 }
+//             }
+//         }
 
-        f.write_str("\n\x1fThis is the print for a classic chess board!")
-    }
-}
+//         f.write_str("\n\x1fThis is the print for a classic chess board!")
+//     }
+// }
 
 #[derive(Debug)]
 pub enum UnavailableSpaceReason {
@@ -60,7 +55,7 @@ pub trait ChessBoardPieceRequests {
         from_y: BoardCoordinate,
         direction: &CompassDirection,
         range: Option<BoardCoordinate>,
-    ) -> Option<(&Box<dyn ChessPieceActions>, BoardCoordinate)>;
+    ) -> Option<(&ChessPiece, BoardCoordinate)>;
 
     /// Returns the coords `distance` away from the specified coords in the specified `direction`,
     /// if the space is available on the board.
@@ -74,14 +69,13 @@ pub trait ChessBoardPieceRequests {
 }
 
 impl ChessBoardPieceRequests for ClassicChessBoard {
-    // TODO: Use explicit distance argument to return found piece distance from source
     fn scan_direction(
         &self,
         from_x: BoardCoordinate,
         from_y: BoardCoordinate,
         direction: &CompassDirection,
         range: Option<BoardCoordinate>,
-    ) -> Option<(&Box<dyn ChessPieceActions>, BoardCoordinate)> {
+    ) -> Option<(&ChessPiece, BoardCoordinate)> {
         match range {
             Some(range) => {
                 for distance in 1..range + 1 {
@@ -143,7 +137,6 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
         direction: &CompassDirection,
         distance: BoardCoordinate,
     ) -> Result<BoardSpaceCoordinates, UnavailableSpaceReason> {
-        // TODO: Check if direction would find
         let target_x: BoardCoordinate = match direction {
             CompassDirection::North | CompassDirection::South => from_x,
             CompassDirection::NorthEast | CompassDirection::East | CompassDirection::SouthEast => {
@@ -185,36 +178,20 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
     }
 }
 
-pub trait ChessBoardActions {
-    fn get_piece(
-        &self,
-        x: BoardCoordinate,
-        y: BoardCoordinate,
-    ) -> &Option<Box<dyn ChessPieceActions>>;
-    fn get_piece_mut(
-        &mut self,
-        x: BoardCoordinate,
-        y: BoardCoordinate,
-    ) -> &mut Option<Box<dyn ChessPieceActions>>;
+pub trait ChessBoardEnumPieceActions {
+    fn get_piece(&self, x: BoardCoordinate, y: BoardCoordinate) -> &Option<ChessPiece>;
+    fn get_piece_mut(&mut self, x: BoardCoordinate, y: BoardCoordinate) -> &mut Option<ChessPiece>;
     fn piece_owner(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<&Player>;
     fn get_move_options(&self, x: BoardCoordinate, y: BoardCoordinate) -> Option<Vec<MoveOption>>;
     // fn get_piece_actions(&mut self, x: BoardCoordinate, y: BoardCoordinate) -> Vec<MoveOption>;
 }
 
-impl ChessBoardActions for ClassicChessBoard {
-    fn get_piece(
-        &self,
-        x: BoardCoordinate,
-        y: BoardCoordinate,
-    ) -> &Option<Box<dyn ChessPieceActions>> {
+impl ChessBoardEnumPieceActions for ClassicChessBoard {
+    fn get_piece(&self, x: BoardCoordinate, y: BoardCoordinate) -> &Option<ChessPiece> {
         &self.spaces[x][y]
     }
 
-    fn get_piece_mut(
-        &mut self,
-        x: BoardCoordinate,
-        y: BoardCoordinate,
-    ) -> &mut Option<Box<dyn ChessPieceActions>> {
+    fn get_piece_mut(&mut self, x: BoardCoordinate, y: BoardCoordinate) -> &mut Option<ChessPiece> {
         &mut self.spaces[x][y]
     }
 
@@ -398,22 +375,22 @@ mod tests {
 
                     let mut scan_board = chess::board::ClassicChessBoard::default();
 
-                    scan_board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                    scan_board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(ChessPiece::Pawn {
                         has_moved: false,
                         owner: chess::player::Player::One,
                         vulnerable_to_en_passant: false,
-                    }));
+                    });
 
-                    scan_board.spaces[closer_piece_coords.0][closer_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                    scan_board.spaces[closer_piece_coords.0][closer_piece_coords.1] = Some(ChessPiece::Pawn {
                         has_moved: false,
                         owner: chess::player::Player::Two,
                         vulnerable_to_en_passant: false,
-                    }));
-                    scan_board.spaces[farther_piece_coords.0][farther_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                    });
+                    scan_board.spaces[farther_piece_coords.0][farther_piece_coords.1] = Some(ChessPiece::Pawn {
                         has_moved: false,
                         owner: chess::player::Player::Three,
                         vulnerable_to_en_passant: false,
-                    }));
+                    });
 
                     scan_board
                 }
@@ -423,11 +400,11 @@ mod tests {
                     let (direction, scanning_piece_coords, _, _, _) = $value;
                     let mut board = setup_empty_board();
 
-                    board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(Box::new(chess::pieces::Pawn {
+                    board.spaces[scanning_piece_coords.0][scanning_piece_coords.1] = Some(ChessPiece::Pawn {
                         has_moved: false,
                         owner: chess::player::Player::One,
                         vulnerable_to_en_passant: false,
-                    }));
+                    });
 
                     assert!(
                         board

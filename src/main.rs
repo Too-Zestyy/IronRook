@@ -1,27 +1,27 @@
 #![forbid(unsafe_code)]
 
 use crate::chess::{
-    board::{ChessBoardActions, ChessBoardPieceRequests},
-    pieces::abstract_piece::MoveOption,
+    board::{ChessBoardEnumPieceActions, ChessBoardPieceRequests, ClassicChessBoard},
+    pieces::{abstract_piece::MoveOption, piece_types::ChessPiece},
     player::CompassDirection,
 };
 
 mod chess;
 
 fn main() {
-    let mut board = chess::board::ClassicChessBoard::default();
+    let mut board = ClassicChessBoard::default();
 
-    board.spaces[0][7] = Some(Box::new(chess::pieces::Pawn {
+    board.spaces[0][7] = Some(ChessPiece::Pawn {
         has_moved: false,
         owner: chess::player::Player::One,
         vulnerable_to_en_passant: false,
-    }));
+    });
 
-    board.spaces[0][5] = Some(Box::new(chess::pieces::Pawn {
+    board.spaces[0][5] = Some(ChessPiece::Pawn {
         has_moved: false,
         owner: chess::player::Player::One,
         vulnerable_to_en_passant: false,
-    }));
+    });
 
     let owner = board.piece_owner(0, 5);
 
@@ -37,7 +37,8 @@ fn main() {
     //     None => None,
     // };
 
-    println!("{}", board);
+    // TODO: Implement display
+    // println!("{}", board);
     println!(
         "{:?}",
         board

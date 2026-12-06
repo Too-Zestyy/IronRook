@@ -13,25 +13,24 @@ pub struct MoveOption {
     pub take_position: Option<BoardSpaceCoordinates>,
 }
 
-pub trait ChessPieceActions {
+pub trait ChessPieceEnumActions {
     fn move_options(
         &self,
         cur_x: BoardCoordinate,
         cur_y: BoardCoordinate,
         board: &ClassicChessBoard,
     ) -> Vec<MoveOption>;
-    fn owner(&self) -> &Player;
+    fn owner(&self) -> &Player; // Allows for a simpler way to get the piece owner without a match
     fn string_piece_type(&self) -> &'static str;
-    fn is_vulnerable_to_en_passant(&self) -> &bool;
-    fn can_castle(&self) -> &bool;
 }
 
-impl Display for dyn ChessPieceActions {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_fmt(format_args!(
-            "{:?}-{}",
-            self.owner(),
-            self.string_piece_type()
-        ))
-    }
-}
+// TODO: Use for enum pieces
+// impl Display for dyn ChessPieceActions {
+//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+//         f.write_fmt(format_args!(
+//             "{:?}-{}",
+//             self.owner(),
+//             self.string_piece_type()
+//         ))
+//     }
+// }
