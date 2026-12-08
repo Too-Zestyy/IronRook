@@ -35,6 +35,7 @@ pub(crate) fn pawn_move_options(
                         possible_moves.push(MoveOption {
                             move_position: one_space_ahead,
                             take_position: None,
+                            castling_move: None,
                         });
                     }
                 }
@@ -60,6 +61,7 @@ pub(crate) fn pawn_move_options(
                     possible_moves.push(MoveOption {
                         move_position: space_ahead,
                         take_position: None,
+                        castling_move: None,
                     });
                 }
             }
@@ -100,6 +102,7 @@ pub(crate) fn pawn_move_options(
         possible_moves.push(MoveOption {
             move_position: clockwise_take_space.clone(),
             take_position: Some(clockwise_take_space.clone()),
+            castling_move: None,
         });
     }
 
@@ -110,6 +113,7 @@ pub(crate) fn pawn_move_options(
         possible_moves.push(MoveOption {
             move_position: anticlockwise_take_space.clone(),
             take_position: Some(anticlockwise_take_space.clone()),
+            castling_move: None,
         });
     }
 
@@ -139,6 +143,7 @@ pub(crate) fn pawn_move_options(
             possible_moves.push(MoveOption {
                 move_position: clockwise_take_space.clone(),
                 take_position: Some(en_passant_clockwise_take_space),
+                castling_move: None,
             });
         }
     }
@@ -165,6 +170,7 @@ pub(crate) fn pawn_move_options(
             possible_moves.push(MoveOption {
                 move_position: anticlockwise_take_space.clone(),
                 take_position: Some(en_passant_anticlockwise_take_space),
+                castling_move: None,
             });
         }
     }

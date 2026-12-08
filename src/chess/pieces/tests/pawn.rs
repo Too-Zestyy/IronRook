@@ -25,6 +25,7 @@ mod tests {
         let expected_moves = vec![MoveOption {
             move_position: BoardSpaceCoordinates { x: 0, y: 6 },
             take_position: None,
+            castling_move: None,
         }];
 
         let actual_moves = board.get_move_options(0, 7);
@@ -56,10 +57,12 @@ mod tests {
             MoveOption {
                 move_position: BoardSpaceCoordinates { x: 0, y: 6 },
                 take_position: None,
+                castling_move: None,
             },
             MoveOption {
                 move_position: BoardSpaceCoordinates { x: 0, y: 5 },
                 take_position: None,
+                castling_move: None,
             },
         ];
 
@@ -118,10 +121,12 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.take_piece_location.x, y: test_data.take_piece_location.y },
                                 take_position: Some(BoardSpaceCoordinates { x: test_data.take_piece_location.x, y: test_data.take_piece_location.y }),
+                                castling_move: None,
                             },
                         ];
 
@@ -164,6 +169,7 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                         ];
 
@@ -206,14 +212,17 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.double_move_forward_location.x, y: test_data.double_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.take_piece_location.x, y: test_data.take_piece_location.y },
                                 take_position: Some(BoardSpaceCoordinates { x: test_data.take_piece_location.x, y: test_data.take_piece_location.y }),
+                                castling_move: None,
                             },
                         ];
 
@@ -256,10 +265,12 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.double_move_forward_location.x, y: test_data.double_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                         ];
 
@@ -302,10 +313,12 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.take_piece_location.x, y: test_data.take_piece_location.y },
                                 take_position: Some(BoardSpaceCoordinates { x: test_data.en_passant_piece_location.x, y: test_data.en_passant_piece_location.y }),
+                                castling_move: None,
                             },
                         ];
 
@@ -348,6 +361,7 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                         ];
 
@@ -390,6 +404,7 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                         ];
 
@@ -432,14 +447,17 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.double_move_forward_location.x, y: test_data.double_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.take_piece_location.x, y: test_data.take_piece_location.y },
                                 take_position: Some(BoardSpaceCoordinates { x: test_data.en_passant_piece_location.x, y: test_data.en_passant_piece_location.y }),
+                                castling_move: None,
                             },
                         ];
 
@@ -482,10 +500,12 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.double_move_forward_location.x, y: test_data.double_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                         ];
 
@@ -528,10 +548,12 @@ mod tests {
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.single_move_forward_location.x, y: test_data.single_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                             MoveOption {
                                 move_position: BoardSpaceCoordinates { x: test_data.double_move_forward_location.x, y: test_data.double_move_forward_location.y },
                                 take_position: None,
+                                castling_move: None,
                             },
                         ];
 

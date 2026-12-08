@@ -1,10 +1,9 @@
 use crate::chess::{
-    board::ChessBoardPieceRequests,
+    board::BoardSpaceCoordinates,
     pieces::{
-        abstract_piece::{ChessPieceEnumActions, MoveOption},
-        pawn::pawn_move_options,
+        abstract_piece::ChessPieceEnumActions, king::king_move_options, pawn::pawn_move_options,
     },
-    player::{CompassDirection, CompassDirectionActions, Player},
+    player::Player,
 };
 
 pub enum ChessPiece {
@@ -52,8 +51,36 @@ impl ChessPieceEnumActions for ChessPiece {
             ChessPiece::Knight { owner } => todo!(),
             ChessPiece::Rook { owner, can_castle } => todo!(),
             ChessPiece::Bishop { owner } => todo!(),
-            ChessPiece::King { owner, can_castle } => todo!(),
+            ChessPiece::King { owner, can_castle } => {
+                king_move_options(cur_x, cur_y, board, can_castle, owner)
+            }
             ChessPiece::Queen { owner } => todo!(),
+        }
+    }
+
+    fn post_move_actions(
+        &mut self,
+        from_space: &BoardSpaceCoordinates,
+        to_space: &BoardSpaceCoordinates,
+    ) {
+        match self {
+            ChessPiece::Pawn {
+                has_moved,
+                vulnerable_to_en_passant: _,
+                owner,
+            } => {
+                *has_moved = false;
+                // TODO: Handle whether piece is vulnerable here?
+            }
+            ChessPiece::Knight { owner } => {}
+            ChessPiece::Rook { owner, can_castle } => {
+                *can_castle = false;
+            }
+            ChessPiece::Bishop { owner } => {}
+            ChessPiece::King { owner, can_castle } => {
+                *can_castle = false;
+            }
+            ChessPiece::Queen { owner } => {}
         }
     }
 

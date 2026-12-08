@@ -22,6 +22,16 @@ pub struct BoardSpaceCoordinates {
     pub y: BoardCoordinate,
 }
 
+pub trait BoardSpaceComparisons {
+    fn distance_to_space(to: &BoardSpaceCoordinates) -> BoardCoordinate;
+}
+
+impl BoardSpaceComparisons for BoardSpaceCoordinates {
+    fn distance_to_space(to: &BoardSpaceCoordinates) -> BoardCoordinate {
+        todo!()
+    }
+}
+
 // #[derive(Default)]
 
 // TODO: Use for enum pieces board
@@ -47,6 +57,7 @@ pub enum UnavailableSpaceReason {
     OutOfBounds,
 }
 
+// TODO: Add function to check if position is threatened (for use by king)
 pub trait ChessBoardPieceRequests {
     //. Scans in a direction from a set of specified coordinates, returning the piece found and distance from the source if any.
     fn scan_direction(
@@ -66,6 +77,14 @@ pub trait ChessBoardPieceRequests {
         direction: &CompassDirection,
         distance: BoardCoordinate,
     ) -> Result<BoardSpaceCoordinates, UnavailableSpaceReason>;
+
+    /// Checks if any opposing pieces can threaten/take a space on the board - used by the king
+    fn space_is_threatened(
+        &self,
+        x: BoardCoordinate,
+        y: BoardCoordinate,
+        for_player: Player,
+    ) -> bool;
 }
 
 impl ChessBoardPieceRequests for ClassicChessBoard {
@@ -175,6 +194,15 @@ impl ChessBoardPieceRequests for ClassicChessBoard {
             x: target_x,
             y: target_y,
         })
+    }
+
+    fn space_is_threatened(
+        &self,
+        x: BoardCoordinate,
+        y: BoardCoordinate,
+        for_player: Player,
+    ) -> bool {
+        todo!()
     }
 }
 
