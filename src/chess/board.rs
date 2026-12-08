@@ -29,6 +29,7 @@ pub trait BoardSpaceComparisons {
 impl BoardSpaceComparisons for BoardSpaceCoordinates {
     fn distance_to_space(to: &BoardSpaceCoordinates) -> BoardCoordinate {
         todo!()
+        // How are diagonals handled here? (Bishops move one space at a time, but knights should be moving 3 spaces)
     }
 }
 
